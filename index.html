@@ -11,7 +11,7 @@
 #top{position:fixed;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5;pointer-events:none}
 .panel{background:rgba(12,18,17,.78);border:1px solid #8e754d;padding:7px 10px;border-radius:4px;box-shadow:0 3px 14px #0007;font-size:11px;backdrop-filter:blur(4px)}
 #title{font-family:Georgia,serif;letter-spacing:1.5px;color:#e3c88e;font-size:12px}#clock{white-space:nowrap}
-#hint{position:fixed;top:52px;right:13px;font-size:10px;color:#d6c49b;text-shadow:0 2px 5px #000;z-index:4;pointer-events:none}
+#hint{position:fixed;top:52px;right:13px;font-size:10px;color:#d6c49b;text-shadow:0 2px 5px #000;z-index:4;pointer-events:none}#nearbyGuide{position:fixed;top:78px;right:12px;z-index:7;display:none;max-width:min(78vw,300px);padding:8px 12px;border:1px solid #d5b77b;background:rgba(13,18,17,.92);color:#f1dfb8;font:11px/1.8 Tahoma;box-shadow:0 4px 18px #0009;pointer-events:none}#nearbyGuide b{color:#f0c979}
 #message{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(90%,490px);background:var(--panel);border:1px solid #8d744c;padding:11px 15px;text-align:center;line-height:1.9;font-size:12px;display:none;z-index:8;box-shadow:0 8px 30px #0009}
 #controls{position:fixed;bottom:calc(13px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;z-index:6;pointer-events:none}
 #stick,#act,#soundBtn{pointer-events:auto;touch-action:none}
@@ -33,7 +33,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="top"><div class="panel" id="title">THE LAST NIGHT</div><div class="panel" id="clock">تهران ـ ۱۳۴۷ | ۲۳:۴۰</div></div>
-<div id="hint">حرکت: دستهٔ سمت چپ · تعامل: دکمهٔ سمت راست</div>
+<div id="hint">حرکت: دستهٔ سمت چپ · نشانه‌های طلایی = نقاط قابل تعامل</div><div id="nearbyGuide"></div>
 <div id="message"></div>
 <div id="soundPanel">صدا: <input id="volume" type="range" min="0" max="100" value="70" style="width:105px;vertical-align:middle"><br><span id="soundState">افکت‌ها فعال</span></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div id="rightControls"><button id="soundBtn" aria-label="تنظیم صدا">♫</button><button id="act">تعامل</button></div></div>
@@ -43,6 +43,7 @@
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const nearbyGuide=document.getElementById('nearbyGuide');
 const msg=document.getElementById('message'),dialog=document.getElementById('dialog'),dialogText=document.getElementById('dialogText'),speaker=document.getElementById('speaker'),choices=document.getElementById('choices');
 let dpr=1,viewW=innerWidth,viewH=innerHeight,zoom=1,camX=0,camY=0,last=0,gameStarted=false;
 const WORLD={w:1000,h:700};
@@ -84,6 +85,7 @@ function drawHouse(){rect(0,0,1000,700,'#202a27');for(let y=0;y<700;y+=42)for(le
  // subtle period details
  ctx.strokeStyle='#a88c5d';ctx.lineWidth=2;ctx.strokeRect(462,87,476,536);for(let i=0;i<4;i++){rect(465+i*8,78,3,7,'#c4a36a')}text('حیاط عمارت',230,330,13,'#d7c59d');text('پذیرایی',580,90,12);text('دفتر امیر',815,90,12);text('اتاق خواب',580,365,12);
 }
+function drawMarker(x,y,label,symbol='◎'){const pulse=5+Math.sin(performance.now()/260)*2;ctx.save();ctx.globalAlpha=.92;ctx.strokeStyle='#f0c979';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,pulse+5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#1b1710';ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e6c27e';ctx.stroke();ctx.fillStyle='#f5d894';ctx.font='bold 12px Tahoma';ctx.textAlign='center';ctx.fillText(symbol,x,y+4);ctx.font='11px Tahoma';const w=ctx.measureText(label).width+18;ctx.fillStyle='#111713dd';ctx.fillRect(x-w/2,y-31,w,19);ctx.strokeStyle='#a88c5d';ctx.lineWidth=1;ctx.strokeRect(x-w/2,y-31,w,19);ctx.fillStyle='#f1dfb8';ctx.fillText(label,x,y-17);ctx.restore();}
 function drawPerson(x,y,color,coat=false,walking=0){ellipse(x,y+15,13,6,'#080a09aa');const swing=Math.sin(walking)*3;rect(x-8,y+5+swing,6,13,'#171717');rect(x+2,y+5-swing,6,13,'#171717');ellipse(x,y,13,17,color);ellipse(x,y-17,9,10,'#bd916d');ellipse(x,y-23,9,5,'#211a16');if(coat)rect(x-10,y-2,20,7,'#17191a')}
 function drawCat(x,y){ellipse(x,y+13,22,7,'#07090899');ctx.strokeStyle='#111';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+14,y+2);ctx.quadraticCurveTo(x+32,y-15,x+24,y-25);ctx.stroke();ellipse(x,y,21,12,'#101112');ellipse(x-5,y+6,10,8,'#f0e9dc');ellipse(x-13,y-10,12,11,'#111');ctx.fillStyle='#111';ctx.beginPath();ctx.moveTo(x-23,y-13);ctx.lineTo(x-22,y-27);ctx.lineTo(x-12,y-19);ctx.fill();ctx.beginPath();ctx.moveTo(x-10,y-18);ctx.lineTo(x-3,y-28);ctx.lineTo(x-2,y-13);ctx.fill();ellipse(x-19,y-7,5,4,'#f4eee5');ellipse(x-17,y-13,2.4,2.8,'#e8bd45');ellipse(x-8,y-13,2.4,2.8,'#e8bd45');ellipse(x-11,y+10,5,3,'#eee9df');ellipse(x+8,y+10,5,3,'#eee9df')}
 function drawRain(dt){ctx.strokeStyle='#a7c4d255';ctx.lineWidth=1;for(const r of rain){ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-5,r.y+r.l);ctx.stroke();r.x-=dt*.055*r.v/100;r.y+=dt*r.v/1000;if(r.y>700){r.y=-10;r.x=Math.random()*1000}}for(const p of ripples){p.a+=dt*.0007;if(p.a>1){p.a=0;p.x=Math.random()*430;p.y=Math.random()*600}ctx.strokeStyle=`rgba(170,195,180,${.22*(1-p.a)})`;ctx.beginPath();ctx.ellipse(p.x,p.y,3+p.a*11,1+p.a*4,0,0,Math.PI*2);ctx.stroke()}}
@@ -93,10 +95,12 @@ function update(dt){let ix=joy.x,iy=joy.y;if(keys.ArrowUp||keys.w)iy=-1;if(keys.
  player.face=Math.atan2(iy,ix);player.walk+=dt*.018;if(audio.unlocked&&performance.now()-audio.stepAt>360){footstep();audio.stepAt=performance.now()}}
  picha.t+=dt;if(picha.t>2100){picha.t=0;const a=Math.random()*Math.PI*2;picha.vx=Math.cos(a)*(.12+Math.random()*.2);picha.vy=Math.sin(a)*(.12+Math.random()*.2)}picha.x+=picha.vx*dt*.04;picha.y+=picha.vy*dt*.04;picha.x=Math.max(35,Math.min(430,picha.x));picha.y=Math.max(35,Math.min(585,picha.y));if(Math.hypot(player.x-picha.x,player.y-picha.y)<105&&Math.random()<.006){picha.vx=(player.x-picha.x)*.002;picha.vy=(player.y-picha.y)*.002}
  if(story>=2&&story<4&&haj.visible){haj.x+=(820-haj.x)*Math.min(1,dt*.0003);haj.y+=(530-haj.y)*Math.min(1,dt*.0003)}
+ // Always show a clear prompt when Amir is close to an interactive object
+ nearby='';if(player.x>735&&player.y<235)nearby=phoneRang&&!phoneAnswered?'☎ تلفن زنگ می‌زند — برای پاسخ تعامل کن':'☎ تلفن قدیمی — برای بررسی نزدیک شو';else if(player.x>745&&player.x<915&&player.y>235&&player.y<330)nearby='✦ دفتر و مدارک — برای بررسی و برداشتن سرنخ تعامل کن';else if(Math.hypot(player.x-samira.x,player.y-samira.y)<78)nearby='♡ سمیرا — برای گفت‌وگو تعامل کن';else if(Math.hypot(player.x-picha.x,player.y-picha.y)<62)nearby='🐾 پیچا — برای نوازش یا دنبال‌کردنش تعامل کن';else if(haj.visible&&Math.hypot(player.x-haj.x,player.y-haj.y)<90)nearby='! حاج‌رضا — برای بازجویی تعامل کن';nearbyGuide.style.display=nearby?'block':'none';nearbyGuide.textContent=nearby;
  // camera follows Amir; slight zoom-in without stretching the scene
  const visibleW=viewW/(dpr*zoom),visibleH=viewH/(dpr*zoom);camX=Math.max(0,Math.min(WORLD.w-visibleW,player.x-visibleW/2));camY=Math.max(0,Math.min(WORLD.h-visibleH,player.y-visibleH/2));
 }
-function render(dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);drawHouse();drawPerson(samira.x,samira.y,'#563d37',false,0);text('سمیرا',samira.x,samira.y-37,11);drawCat(picha.x,picha.y);drawPerson(player.x,player.y,'#17191b',true,player.walk);text('امیر',player.x,player.y-38,11,'#e4c78e');if(haj.visible){drawPerson(haj.x,haj.y,'#242b2c',true,0);text('حاج‌رضا',haj.x,haj.y-38,11,'#d9bd82')}drawRain(dt);lighting();ctx.restore();}
+function render(dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);drawHouse();drawMarker(865,145,'تلفن قدیمی','☎');drawMarker(830,265,'دفتر و مدارک','✦');drawMarker(samira.x,samira.y-55,'سمیرا','♡');drawMarker(picha.x,picha.y-42,'پیچا','🐾');if(haj.visible)drawMarker(haj.x,haj.y-54,'حاج‌رضا','!');drawPerson(samira.x,samira.y,'#563d37',false,0);text('سمیرا',samira.x,samira.y-37,11);drawCat(picha.x,picha.y);drawPerson(player.x,player.y,'#17191b',true,player.walk);text('امیر',player.x,player.y-38,11,'#e4c78e');if(haj.visible){drawPerson(haj.x,haj.y,'#242b2c',true,0);text('حاج‌رضا',haj.x,haj.y-38,11,'#d9bd82')}drawRain(dt);lighting();ctx.restore();}
 function visibleW(){return viewW/(dpr*zoom)}function visibleH(){return viewH/(dpr*zoom)}
 function loop(t){const dt=Math.min(40,t-last||16);last=t;update(dt);render(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function distance(x,y){return Math.hypot(player.x-x,player.y-y)}
