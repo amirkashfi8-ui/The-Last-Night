@@ -3,61 +3,30 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>THE LAST NIGHT - Version 2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE LAST NIGHT 2.1</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080b0c;color:#ead9b6;
- font-family:Tahoma,Arial;overflow:hidden;touch-action:none
-}
-#game{display:block;width:100vw;height:100dvh;background:#101718}
-#top{
- position:fixed;top:10px;left:10px;right:10px;
- display:flex;justify-content:space-between;align-items:center;
- pointer-events:none;z-index:3
-}
-.panel{
- background:#111a1bdc;border:1px solid #806c48;
- padding:9px 13px;border-radius:4px;
- box-shadow:0 4px 18px #0008;font-size:12px
-}
-#title{font-family:Georgia,serif;letter-spacing:2px;color:#d9bd82}
-#message{
- position:fixed;bottom:105px;left:50%;transform:translateX(-50%);
- width:min(88%,440px);background:#101615ed;
- border:1px solid #92784b;padding:13px 16px;
- text-align:center;line-height:1.9;font-size:13px;
- display:none;z-index:5
-}
-#controls{position:fixed;bottom:18px;left:18px;right:18px;
- display:flex;justify-content:space-between;align-items:end;z-index:4}
-#stick{
- width:116px;height:116px;border-radius:50%;
- border:1px solid #b39a69;background:#17201f99;
- position:relative;touch-action:none
-}
-#knob{
- width:46px;height:46px;border-radius:50%;
- background:#b39a69aa;border:1px solid #e6d2a3;
- position:absolute;left:34px;top:34px
-}
-#act{
- width:76px;height:76px;border-radius:50%;
- background:#8b7044dd;border:2px solid #d5bd8c;
- color:#fff;font-size:13px;font-family:Tahoma
-}
-#hint{position:fixed;bottom:145px;right:18px;font-size:10px;color:#c4b38e;z-index:3}
+body{margin:0;background:#080b0b;color:#e8d5ad;font-family:Tahoma;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.panel{background:#101918df;border:1px solid #806c48;padding:9px 12px;font-size:12px;box-shadow:0 3px 15px #000}
+#title{font-family:Georgia;letter-spacing:2px;color:#d9bd82}
+#message{position:fixed;bottom:145px;left:50%;transform:translateX(-50%);width:88%;max-width:450px;background:#111a19ed;border:1px solid #a68a58;padding:13px;text-align:center;line-height:2;font-size:13px;display:none}
+#controls{position:fixed;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end}
+#stick{width:112px;height:112px;border-radius:50%;border:1px solid #b39a69;background:#17201f99;position:relative;touch-action:none}
+#knob{position:absolute;width:44px;height:44px;left:33px;top:33px;border-radius:50%;background:#b39a69bb;border:1px solid #e6d2a3}
+#act{width:76px;height:76px;border-radius:50%;background:#80633c;border:2px solid #d5bd8c;color:white;font:13px Tahoma}
+#hint{position:fixed;bottom:140px;right:15px;font-size:10px;color:#c4b38e}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
 <div id="top">
  <div class="panel" id="title">THE LAST NIGHT</div>
  <div class="panel">تهران ـ ۱۳۴۷ | ۲۳:۴۰</div>
 </div>
-<div id="hint">برای حرکت از کنترل استفاده کن</div>
+<div id="hint">حرکت با کنترل لمسی | تعامل با دکمه</div>
 <div id="message"></div>
 <div id="controls">
  <div id="stick"><div id="knob"></div></div>
@@ -65,314 +34,477 @@ body{
 </div>
 
 <script>
+"use strict";
+
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-const msg=document.getElementById("message");
-let W=1000,H=700,scale=1,camX=0,camY=0;
+const message=document.getElementById("message");
+
+let screenW=0,screenH=0,dpr=1;
+const WORLD={w:1400,h:1000};
+const camera={x:0,y:0};
+const player={x:700,y:790,face:0,walk:0};
+const samira={x:790,y:480,walk:0};
+const picha={x:390,y:490,vx:0,vy:0,t:0,mode:"wander"};
+const joy={x:0,y:0};
+const keys={};
+let last=0,elapsed=0,phoneRang=false,clueFound=false;
+let samiraTrust=50;
+let messageTimer=null;
+
+const rain=Array.from({length:220},()=>({
+ x:Math.random()*WORLD.w,y:Math.random()*WORLD.h,
+ speed:250+Math.random()*250
+}));
+
 function resize(){
- canvas.width=innerWidth*devicePixelRatio;
- canvas.height=innerHeight*devicePixelRatio;
- W=canvas.width;H=canvas.height;
- scale=Math.min(W/1000,H/700);
+ dpr=Math.min(devicePixelRatio||1,2);
+ screenW=innerWidth;screenH=innerHeight;
+ canvas.width=screenW*dpr;
+ canvas.height=screenH*dpr;
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+resize();
 
-const player={x:490,y:430,face:0};
-const samira={x:660,y:300};
-const picha={x:330,y:260,vx:0,vy:0,t:0,state:"walk"};
-let joy={x:0,y:0};
-let phoneRang=false,callDone=false,clue=false;
-let last=0, rain=[],drops=[];
-for(let i=0;i<180;i++)rain.push({x:Math.random()*1000,y:Math.random()*700,s:3+Math.random()*5});
-for(let i=0;i<35;i++)drops.push({x:Math.random()*1000,y:Math.random()*700});
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function ellipse(x,y,rx,ry,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+}
+function line(x1,y1,x2,y2,color,width=1){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function label(t,x,y,size=14,color="#e8d5ad"){
+ ctx.fillStyle=color;ctx.font=size+"px Tahoma";
+ ctx.textAlign="center";ctx.fillText(t,x,y);
+}
 
-function rect(x,y,w,h,c){
- ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
-}
-function text(t,x,y,size=14,color="#e7d5ae"){
- ctx.fillStyle=color;ctx.font=size+"px Tahoma";ctx.textAlign="center";ctx.fillText(t,x,y);
-}
-function ellipse(x,y,rx,ry,c){
- ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
-}
-function floor(x,y,w,h){
- rect(x,y,w,h,"#40352a");
- for(let i=0;i<9;i++){
-  rect(x+i*w/9,y,1,h,"#584936");
+function floor(x,y,w,h,color="#40372d"){
+ rect(x,y,w,h,color);
+ for(let a=x+18;a<x+w;a+=55){
+  line(a,y,a,y+h,"#ffffff0b");
  }
- for(let i=0;i<7;i++){
-  rect(x,y+i*h/7,w,1,"#584936");
+ for(let b=y+18;b<y+h;b+=45){
+  line(x,b,x+w,b,"#ffffff0b");
  }
 }
 function rug(x,y,w,h){
  rect(x+5,y+7,w,h,"#17100d");
  rect(x,y,w,h,"#713c2c");
  rect(x+8,y+8,w-16,h-16,"#a16a43");
- rect(x+14,y+14,w-28,h-28,"#63372c");
+ rect(x+15,y+15,w-30,h-30,"#63372c");
  ctx.strokeStyle="#d0a76a";ctx.lineWidth=3;
  ctx.strokeRect(x+8,y+8,w-16,h-16);
  ctx.strokeRect(x+18,y+18,w-36,h-36);
- for(let i=0;i<5;i++){
-  rect(x+25+i*18,y+h/2-2,7,4,"#d7b779");
+ for(let i=0;i<8;i++){
+  ellipse(x+25+i*(w-50)/7,y+h/2,3,5,"#d7b779");
  }
 }
 function wall(x,y,w,h){
- rect(x+8,y+9,w,h,"#080b0a");
+ rect(x+7,y+8,w,h,"#080a09");
  rect(x,y,w,h,"#594a36");
- rect(x,y,w,7,"#94764e");
- rect(x,y+h-7,w,7,"#30271e");
+ rect(x,y,w,6,"#a1875c");
+ rect(x,y+h-6,w,6,"#30271e");
 }
 function table(x,y,w,h){
- ellipse(x+w/2,y+h/2+8,w/2+4,h/2+5,"#100e0b");
+ ellipse(x+w/2,y+h/2+9,w/2+5,h/2+5,"#090a09");
  rect(x,y,w,h,"#4c3020");
  rect(x+5,y+5,w-10,h-10,"#795337");
  rect(x+10,y+10,w-20,h-20,"#5a3b28");
 }
-function drawLamp(x,y){
- ellipse(x,y+5,35,25,"#b58a3d12");
+function lamp(x,y){
+ ellipse(x,y+5,70,48,"#d5a34b0b");
  ellipse(x,y,5,5,"#ffe2a1");
+ const g=ctx.createRadialGradient(x,y,2,x,y,100);
+ g.addColorStop(0,"#e8b76b35");
+ g.addColorStop(1,"#e8b76b00");
+ ctx.fillStyle=g;ctx.fillRect(x-100,y-100,200,200);
 }
+
 function drawPool(){
- rect(85,85,290,170,"#25221b");
- rect(94,94,272,152,"#b6a078");
- rect(104,104,252,132,"#137c83");
- ctx.strokeStyle="#d5c18b";ctx.lineWidth=3;ctx.strokeRect(104,104,252,132);
- for(let i=0;i<6;i++){
-  ctx.strokeStyle="#7bc2b4";ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(115,120+i*19);ctx.lineTo(345,120+i*19);ctx.stroke();
+ rect(70,80,330,200,"#28231b");
+ rect(80,90,310,180,"#b6a078");
+ rect(92,102,286,156,"#11777b");
+ ctx.strokeStyle="#d5c18b";ctx.lineWidth=4;
+ ctx.strokeRect(92,102,286,156);
+ for(let i=0;i<7;i++){
+  line(105,120+i*20,365,120+i*20,"#7bc2b477");
  }
- ellipse(230,170,22,10,"#a3d5c0");
+ ellipse(235,180,25,11,"#a3d5c055");
 }
-function drawHouse(){
- // محوطه
- rect(0,0,1000,700,"#202a27");
- // حیاط سنگفرش
- for(let y=0;y<700;y+=42)for(let x=0;x<1000;x+=55){
-  rect(x+1,y+1,53,40,(x+y)%3?"#39413a":"#333c36");
-  ctx.strokeStyle="#566052";ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,53,40);
+
+function drawGarden(){
+ rect(0,0,WORLD.w,WORLD.h,"#202a24");
+ for(let y=0;y<WORLD.h;y+=44){
+  for(let x=0;x<WORLD.w;x+=58){
+   rect(x+1,y+1,56,42,(x+y)%3?"#39413a":"#333c36");
+   ctx.strokeStyle="#566052";ctx.lineWidth=1;
+   ctx.strokeRect(x+1,y+1,56,42);
+  }
  }
- // حوض و باغچه
  drawPool();
- rect(55,285,340,20,"#564a37");
- // درخت‌ها
- for(const [x,y] of [[60,70],[420,90],[80,360],[410,360],[930,90],[925,350]]){
-  ellipse(x+4,y+9,27,19,"#101a14");
-  ellipse(x,y,25,20,"#314b32");
-  ellipse(x-7,y-5,11,9,"#46603b");
+
+ // درختان
+ for(const [x,y] of [[45,50],[440,65],[60,390],[430,410],[1280,70],[1280,400],[100,900],[1280,900]]){
+  ellipse(x+4,y+12,32,21,"#101a14");
+  ellipse(x,y,30,25,"#314b32");
+  ellipse(x-8,y-6,13,11,"#46603b");
  }
- // ساختمان اصلی
- floor(450,75,500,550);
+ // باغچه
+ rect(40,320,380,18,"#62503a");
+ rect(50,350,350,8,"#283e2c");
+}
+
+function drawHouse(){
+ drawGarden();
+
+ // کف عمارت
+ floor(480,100,850,760,"#40352a");
+
  // اتاق پذیرایی
- floor(470,95,220,220);rug(505,155,145,105);
- wall(450,75,500,15);wall(450,75,15,550);wall(935,75,15,550);
- wall(450,610,500,15);
- // اتاق کار
- floor(710,95,210,220);rug(750,155,130,100);
+ floor(500,120,350,300,"#514231");
+ rug(555,205,235,150);
+
+ // دفتر امیر
+ floor(870,120,430,300,"#46382c");
+ rug(965,210,220,145);
+
  // اتاق خواب
- floor(470,340,220,245);rug(500,400,150,110);
+ floor(500,455,350,365,"#46392d");
+ rug(550,555,240,150);
+
  // راهرو
- floor(710,340,210,245);
- // دیوارهای جداکننده با درگاه
- wall(695,90,12,95);wall(695,215,12,100);
- wall(695,340,12,90);wall(695,455,12,145);
- // فرش راهرو
- rug(740,370,145,75);
+ floor(870,455,430,365,"#4c4031");
+ rug(980,540,210,115);
+
+ // دیوارهای بیرونی با ورودی پایین
+ wall(480,100,850,20);
+ wall(480,100,20,760);
+ wall(1310,100,20,760);
+ wall(480,840,250,20);
+ wall(900,840,430,20);
+
+ // دیوارهای جداکننده و درگاه‌ها
+ wall(850,120,16,115);
+ wall(850,300,16,120);
+ wall(850,455,16,110);
+ wall(850,660,16,160);
+
  // مبلمان پذیرایی
- table(520,115,85,40);
- rect(525,265,105,24,"#39251b");
- rect(535,250,85,18,"#79533b");
- // گرامافون
- ellipse(645,125,17,17,"#17110d");
- ellipse(645,125,8,8,"#a88a54");
- // میز کار
- table(775,115,110,58);
- rect(800,105,28,8,"#181613");
- rect(850,126,17,24,"#9c7d4d");
- // تلفن قدیمی
- ellipse(865,145,10,7,"#171513");
+ table(570,145,120,65);
+ rect(555,355,190,28,"#39251b");
+ rect(570,340,160,20,"#79533b");
+ ellipse(760,160,22,22,"#17110d");
+ ellipse(760,160,10,10,"#a88a54");
+
+ // میز دفتر
+ table(1010,145,180,85);
+ rect(1040,132,35,9,"#171513");
+ ellipse(1160,180,13,10,"#171513");
+ rect(1120,190,25,35,"#9c7d4d");
+ label("تلفن",1160,165,11);
+
  // تخت
- rect(510,450,135,75,"#2b211b");
- rect(515,455,125,22,"#c0a57c");
- rect(520,480,115,38,"#69463a");
- // درها
- rect(688,170,25,43,"#70482e");
- rect(688,430,25,28,"#70482e");
+ rect(560,610,190,110,"#2b211b");
+ rect(567,617,176,35,"#c0a57c");
+ rect(575,657,160,55,"#69463a");
+
  // چراغ‌ها
- drawLamp(570,170);drawLamp(810,170);drawLamp(570,470);
- // پله/ورودی
- rect(650,625,120,18,"#92784d");
- text("حیاط عمارت",230,330,13,"#d7c59d");
- text("پذیرایی",580,90,12);
- text("دفتر امیر",815,90,12);
- text("اتاق خواب",580,365,12);
+ lamp(690,280);lamp(1080,280);lamp(690,680);
+
+ // ورودی
+ rect(730,835,170,25,"#92784d");
+ label("ورودی عمارت",815,905,15);
+ label("حیاط",240,330,15);
+ label("پذیرایی",675,145,14);
+ label("دفتر امیر",1080,145,14);
+ label("اتاق خواب",675,485,14);
+ label("راهرو",1080,485,14);
 }
-function drawPerson(x,y,color,coat=false){
- // سایه
- ellipse(x,y+15,13,6,"#080a09aa");
- // پاها
- rect(x-8,y+5,6,13,"#171717");
- rect(x+2,y+5,6,13,"#171717");
- // بدن
- ellipse(x,y,13,17,color);
- // سر
- ellipse(x,y-17,9,10,"#bd916d");
- // مو
- ellipse(x,y-23,9,5,"#211a16");
- if(coat){
-  rect(x-10,y-2,20,7,"#17191a");
+
+const obstacles=[
+ {x:480,y:100,w:850,h:20},
+ {x:480,y:100,w:20,h:760},
+ {x:1310,y:100,w:20,h:760},
+ {x:480,y:840,w:250,h:20},
+ {x:900,y:840,w:430,h:20},
+ {x:850,y:120,w:16,h:115},
+ {x:850,y:300,w:16,h:120},
+ {x:850,y:455,w:16,h:110},
+ {x:850,y:660,w:16,h:160},
+ {x:70,y:80,w:330,h:200},
+ {x:570,y:145,w:120,h:65},
+ {x:1010,y:145,w:180,h:85},
+ {x:560,y:610,w:190,h:110},
+ {x:555,y:340,w:190,h:28}
+];
+
+function blocked(x,y,r=12){
+ return obstacles.some(o=>{
+  const px=Math.max(o.x,Math.min(x,o.x+o.w));
+  const py=Math.max(o.y,Math.min(y,o.y+o.h));
+  return Math.hypot(x-px,y-py)<r;
+ });
+}
+
+function movePlayer(dx,dy){
+ const nx=player.x+dx;
+ const ny=player.y+dy;
+ if(!blocked(nx,player.y))player.x=nx;
+ if(!blocked(player.x,ny))player.y=ny;
+ if(Math.abs(dx)+Math.abs(dy)>.01){
+  player.face=Math.atan2(dy,dx);
+  player.walk+=.2;
  }
 }
-function drawCat(x,y){
- // سایه
- ellipse(x,y+13,22,7,"#07090899");
- // دم
- ctx.strokeStyle="#111";ctx.lineWidth=6;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(x+14,y+2);ctx.quadraticCurveTo(x+32,y-15,x+24,y-25);ctx.stroke();
- // بدن مشکی
- ellipse(x,y,21,12,"#101112");
- // سینه سفید
- ellipse(x-5,y+6,10,8,"#f0e9dc");
+
+function drawPerson(p,color,isPlayer=false){
+ const moving=isPlayer?Math.abs(joy.x)+Math.abs(joy.y)>.1:false;
+ const bob=moving?Math.sin(player.walk)*2:0;
+ ellipse(p.x,p.y+13,17,7,"#080a09aa");
+ // پاها
+ rect(p.x-9,p.y+5+bob,7,15,"#171717");
+ rect(p.x+2,p.y+5-bob,7,15,"#171717");
+ // بدن
+ ellipse(p.x,p.y,15,19,color);
  // سر
+ ellipse(p.x,p.y-20,10,11,"#bd916d");
+ ellipse(p.x,p.y-27,10,5,"#211a16");
+ if(isPlayer){
+  rect(p.x-12,p.y-3,24,9,"#111719");
+  line(p.x,p.y-4,p.x,p.y+10,"#aa8d60",2);
+ }
+}
+
+function drawCat(x,y){
+ ellipse(x,y+15,23,7,"#07090899");
+ ctx.strokeStyle="#111";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.beginPath();
+ ctx.moveTo(x+15,y+2);
+ ctx.quadraticCurveTo(x+35,y-15,x+25,y-27);
+ ctx.stroke();
+ ellipse(x,y,21,12,"#101112");
+ ellipse(x-5,y+6,10,8,"#f0e9dc");
  ellipse(x-13,y-10,12,11,"#111");
- // گوش
  ctx.fillStyle="#111";
  ctx.beginPath();ctx.moveTo(x-23,y-13);ctx.lineTo(x-22,y-27);ctx.lineTo(x-12,y-19);ctx.fill();
  ctx.beginPath();ctx.moveTo(x-10,y-18);ctx.lineTo(x-3,y-28);ctx.lineTo(x-2,y-13);ctx.fill();
- // پوزه
  ellipse(x-19,y-7,5,4,"#f4eee5");
- // چشم‌های طلایی
  ellipse(x-17,y-13,2.4,2.8,"#e8bd45");
  ellipse(x-8,y-13,2.4,2.8,"#e8bd45");
- // پنجه‌ها
  ellipse(x-11,y+10,5,3,"#eee9df");
  ellipse(x+8,y+10,5,3,"#eee9df");
 }
-function drawRain(dt){
- ctx.strokeStyle="#91a9a955";ctx.lineWidth=1;
- for(const r of rain){
-  ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-5,r.y+13);ctx.stroke();
-  r.x-=dt*.12;r.y+=dt*.45;
-  if(r.y>700){r.y=-10;r.x=Math.random()*1000}
- }
-}
-function lighting(){
- // تاریکی اطراف و روشنایی موضعی
- const g=ctx.createRadialGradient(player.x,player.y,50,player.x,player.y,420);
- g.addColorStop(0,"#00000000");
- g.addColorStop(1,"#030707b8");
- ctx.fillStyle=g;ctx.fillRect(0,0,1000,700);
- for(const [x,y] of [[570,170],[810,170],[570,470]]){
-  const l=ctx.createRadialGradient(x,y,3,x,y,115);
-  l.addColorStop(0,"#e8b76b33");l.addColorStop(1,"#e8b76b00");
-  ctx.fillStyle=l;ctx.fillRect(x-115,y-115,230,230);
- }
-}
-function update(dt){
- player.x+=joy.x*dt*.16;
- player.y+=joy.y*dt*.16;
- player.x=Math.max(35,Math.min(965,player.x));
- player.y=Math.max(35,Math.min(665,player.y));
+
+function updateCat(dt){
  picha.t+=dt;
- if(picha.t>2400){
+ if(picha.t>2500){
   picha.t=0;
-  let a=Math.random()*Math.PI*2;
-  picha.vx=Math.cos(a)*(Math.random()*0.5+0.2);
-  picha.vy=Math.sin(a)*(Math.random()*0.5+0.2);
+  if(Math.random()<.3){
+   picha.mode="sleep";
+   picha.vx=0;picha.vy=0;
+  }else{
+   picha.mode="wander";
+   const a=Math.random()*Math.PI*2;
+   picha.vx=Math.cos(a)*.35;
+   picha.vy=Math.sin(a)*.35;
+  }
  }
- picha.x+=picha.vx*dt*.045;
- picha.y+=picha.vy*dt*.045;
- picha.x=Math.max(40,Math.min(430,picha.x));
- picha.y=Math.max(40,Math.min(580,picha.y));
- if(Math.random()<.001 && Math.hypot(player.x-picha.x,player.y-picha.y)<150){
+ if(picha.mode==="sleep" && picha.t>1200)picha.mode="wander";
+
+ const d=Math.hypot(player.x-picha.x,player.y-picha.y);
+ if(d<120 && Math.random()<.015){
+  picha.mode="follow";
   picha.vx=(player.x-picha.x)*.003;
   picha.vy=(player.y-picha.y)*.003;
  }
+ if(d>190 && picha.mode==="follow")picha.mode="wander";
+
+ const nx=picha.x+picha.vx*dt*.04;
+ const ny=picha.y+picha.vy*dt*.04;
+ if(!blocked(nx,ny,9)){
+  picha.x=nx;picha.y=ny;
+ }else{
+  picha.vx*=-1;picha.vy*=-1;
+ }
+ picha.x=Math.max(30,Math.min(440,picha.x));
+ picha.y=Math.max(30,Math.min(780,picha.y));
 }
-function render(){
- ctx.setTransform(W/1000,0,0,H/700,0,0);
- ctx.clearRect(0,0,1000,700);
+
+function update(dt){
+ elapsed+=dt;
+ const speed=dt*.17;
+ let dx=joy.x,dy=joy.y;
+ if(keys.ArrowLeft||keys.a)dx=-1;
+ if(keys.ArrowRight||keys.d)dx=1;
+ if(keys.ArrowUp||keys.w)dy=-1;
+ if(keys.ArrowDown||keys.s)dy=1;
+ const len=Math.hypot(dx,dy);
+ if(len>1){dx/=len;dy/=len}
+ movePlayer(dx*speed,dy*speed);
+
+ updateCat(dt);
+
+ // دوربین نرم
+ const targetX=player.x-screenW/(2*(screenW/1000));
+ const targetY=player.y-screenH/(2*(screenH/700));
+ camera.x+=(targetX-camera.x)*.09;
+ camera.y+=(targetY-camera.y)*.09;
+ camera.x=Math.max(0,Math.min(WORLD.w-1000,camera.x));
+ camera.y=Math.max(0,Math.min(WORLD.h-700,camera.y));
+
+ if(!phoneRang && elapsed>8500){
+  phoneRang=true;
+  say("صدای تلفن دفتر بلند می‌شود... مردی ناشناس: امیر، یکی از افراد خودت اطلاعات خانواده را به پلیس داده.");
+ }
+}
+
+function drawRain(dt){
+ ctx.strokeStyle="#91a9a566";ctx.lineWidth=1;
+ for(const r of rain){
+  line(r.x,r.y,r.x-6,r.y+15,"#91a9a566");
+  r.x-=dt*.08;r.y+=r.speed*dt/1000;
+  if(r.y>WORLD.h){r.y=-20;r.x=Math.random()*WORLD.w}
+  if(r.x<0)r.x=WORLD.w;
+ }
+}
+
+function drawLighting(){
+ const px=player.x,py=player.y;
+ const g=ctx.createRadialGradient(px,py,35,px,py,410);
+ g.addColorStop(0,"#00000000");
+ g.addColorStop(1,"#02060599");
+ ctx.fillStyle=g;ctx.fillRect(0,0,WORLD.w,WORLD.h);
+}
+
+function render(dt){
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,screenW,screenH);
+ const sx=screenW/1000,sy=screenH/700;
+ ctx.setTransform(dpr*sx,0,0,dpr*sy,-camera.x*sx*dpr,-camera.y*sy*dpr);
+
  drawHouse();
- // شخصیت‌ها
- drawPerson(samira.x,samira.y,"#563d37");
- text("سمیرا",samira.x,samira.y-37,11);
+ drawPerson(samira,"#563d37");
+ label("سمیرا",samira.x,samira.y-42,13);
  drawCat(picha.x,picha.y);
- drawPerson(player.x,player.y,"#17191b",true);
- text("امیر",player.x,player.y-38,11,"#e4c78e");
- drawRain(16);
- lighting();
+ drawPerson(player,"#17191b",true);
+ label("امیر",player.x,player.y-43,13,"#e4c78e");
+ drawRain(dt);
+ drawLighting();
 }
-function loop(t){
- let dt=Math.min(40,t-last||16);last=t;
- update(dt);render();requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
 
 function say(t){
- msg.textContent=t;msg.style.display="block";
- clearTimeout(say.timer);
- say.timer=setTimeout(()=>msg.style.display="none",5000);
+ message.textContent=t;
+ message.style.display="block";
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>message.style.display="none",5500);
 }
+
 function interact(){
- let dS=Math.hypot(player.x-samira.x,player.y-samira.y);
- let dP=Math.hypot(player.x-picha.x,player.y-picha.y);
+ const dS=Math.hypot(player.x-samira.x,player.y-samira.y);
+ const dP=Math.hypot(player.x-picha.x,player.y-picha.y);
+
  if(dP<65){
-  say("پیچا آرام به دستت نزدیک می‌شود و خودش را به پایت می‌مالد.");
- }else if(dS<75){
-  say("سمیرا: امیر... امشب یه چیزی درست نیست. از وقتی تلفن زنگ زد، نگرانم.");
- }else if(player.x>740&&player.y<230){
-  say("تلفن قدیمی روی میز است. هنوز صدای زنگش در اتاق مانده...");
- }else if(player.x>740&&player.y>100&&player.y<220){
-  say("روی میز چند کاغذ محرمانه و یک یادداشت نیمه‌سوخته دیده می‌شود.");
- }else if(player.x>450&&player.x<700&&player.y>400){
-  say("اتاق خواب ساکت است. باران به شیشه‌های رنگی می‌کوبد.");
+  say("پیچا با چشم‌های طلایی‌اش نگاهت می‌کند و خودش را به پایت می‌مالد.");
+ }else if(dS<80){
+  samiraTrust=Math.min(100,samiraTrust+2);
+  say("سمیرا: امیر... از وقتی تلفن زنگ زده، احساس خوبی ندارم. قول بده چیزی را از من پنهان نکنی.");
+ }else if(player.x>970&&player.y<340){
+  if(!phoneRang){
+   say("تلفن قدیمی هنوز ساکت است. صدای باران از پشت پنجره می‌آید.");
+  }else{
+   say("صدای مرد ناشناس: وقت زیادی نداریم امیر. به هیچ‌کس اعتماد نکن.");
+   clueFound=true;
+  }
+ }else if(player.x>950&&player.y<430){
+  clueFound=true;
+  say("یک یادداشت نیمه‌سوخته پیدا کردی. روی آن نوشته شده: «قرار فردا لغو نشود...»");
+ }else if(player.x>480&&player.x<850&&player.y>455){
+  say("اتاق خواب امیر و سمیرا. سکوت سنگینی در اتاق جریان دارد.");
+ }else if(player.y>800&&player.x>700&&player.x<900){
+  say("ورودی عمارت. باران روی سنگ‌فرش می‌بارد.");
  }else{
   say("صدای باران، تیک‌تاک ساعت و خش‌خش برگ‌ها در حیاط شنیده می‌شود.");
  }
 }
+
+function saveGame(){
+ const data={
+  player:{x:player.x,y:player.y},
+  samiraTrust,clueFound,phoneRang
+ };
+ localStorage.setItem("lastNightSave",JSON.stringify(data));
+ say("بازی ذخیره شد.");
+}
+function loadGame(){
+ try{
+  const d=JSON.parse(localStorage.getItem("lastNightSave"));
+  if(!d)return;
+  player.x=d.player.x;player.y=d.player.y;
+  samiraTrust=d.samiraTrust||50;
+  clueFound=!!d.clueFound;
+  phoneRang=!!d.phoneRang;
+  say("آخرین وضعیت بازی بارگذاری شد.");
+ }catch(e){say("ذخیره قبلی قابل خواندن نیست.");}
+}
+
 document.getElementById("act").addEventListener("pointerdown",e=>{
  e.preventDefault();interact();
 });
+
 const stick=document.getElementById("stick");
 const knob=document.getElementById("knob");
 let active=false;
+
 function moveStick(e){
  const r=stick.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
- const len=Math.hypot(dx,dy),max=38;
+ const max=36,len=Math.hypot(dx,dy);
  if(len>max){dx=dx/len*max;dy=dy/len*max}
  joy.x=dx/max;joy.y=dy/max;
- knob.style.left=(34+dx)+"px";knob.style.top=(34+dy)+"px";
+ knob.style.left=(33+dx)+"px";
+ knob.style.top=(33+dy)+"px";
+}
+function stopStick(){
+ active=false;joy.x=0;joy.y=0;
+ knob.style.left="33px";knob.style.top="33px";
 }
 stick.addEventListener("pointerdown",e=>{
  active=true;stick.setPointerCapture(e.pointerId);moveStick(e);
 });
 stick.addEventListener("pointermove",e=>{if(active)moveStick(e)});
-function stopStick(){
- active=false;joy.x=0;joy.y=0;knob.style.left="34px";knob.style.top="34px";
-}
 stick.addEventListener("pointerup",stopStick);
 stick.addEventListener("pointercancel",stopStick);
-addEventListener("keydown",e=>{
- if(e.key==="ArrowUp"||e.key==="w")joy.y=-1;
- if(e.key==="ArrowDown"||e.key==="s")joy.y=1;
- if(e.key==="ArrowLeft"||e.key==="a")joy.x=-1;
- if(e.key==="ArrowRight"||e.key==="d")joy.x=1;
- if(e.key===" "||e.key==="Enter")interact();
-});
-addEventListener("keyup",e=>{
- if(["ArrowUp","ArrowDown","w","s"].includes(e.key))joy.y=0;
- if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))joy.x=0;
-});
 
-// شروع داستان
+addEventListener("keydown",e=>{
+ keys[e.key]=true;
+ if(e.key===" "||e.key==="Enter")interact();
+ if(e.key.toLowerCase()==="k")saveGame();
+ if(e.key.toLowerCase()==="l")loadGame();
+});
+addEventListener("keyup",e=>{keys[e.key]=false});
+
 setTimeout(()=>{
- say("تهران، سال ۱۳۴۷ ـ ساعت ۲۳:۴۰. باران می‌بارد. تلفن دفتر امیر به صدا درمی‌آید...");
-},1800);
-setTimeout(()=>{
- say("صدای مردی ناشناس: امیر... یکی از افراد خودت اطلاعات خانواده رو به پلیس داده. فردا ممکنه خیلی دیر باشه.");
- phoneRang=true;
-},8500);
+ say("تهران، سال ۱۳۴۷. ساعت ۲۳:۴۰. باران می‌بارد. امیر در عمارت خود تنها نیست...");
+},1200);
+
+function loop(t){
+ const dt=Math.min(40,t-last||16);last=t;
+ update(dt);render(dt);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// بارگذاری ذخیره قبلی در صورت وجود
+if(localStorage.getItem("lastNightSave")){
+ setTimeout(()=>{
+  say("برای بارگذاری آخرین ذخیره، کلید L را بزن.");
+ },3500);
+}
 </script>
 </body>
 </html>
