@@ -1,655 +1,124 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>THE LAST NIGHT 2.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>THE LAST NIGHT — Chapter 1.3</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080b0a;color:#ead9b7;font-family:Tahoma;overflow:hidden;touch-action:none}
-canvas{display:block;width:100vw;height:100dvh}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.hudbox{background:#101714bd;border:1px solid #806c48;padding:8px 11px;font-size:11px;backdrop-filter:blur(5px)}
-#brand{font-family:Georgia;letter-spacing:2px;color:#d9bd82;font-size:13px}
-#clock{color:#d8c49b}
-#controls{position:fixed;bottom:16px;left:17px;right:17px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-#stick,#act,#menuButton{pointer-events:auto}
-#stick{width:112px;height:112px;border-radius:50%;border:1px solid #b39a69;background:#17201f88;position:relative;touch-action:none}
-#knob{position:absolute;width:44px;height:44px;left:33px;top:33px;border-radius:50%;background:#b39a69bb;border:1px solid #e6d2a3}
-#act{width:76px;height:76px;border-radius:50%;background:#80633c;border:2px solid #d5bd8c;color:white;font:13px Tahoma}
-#menuButton{position:fixed;top:55px;left:10px;background:#101714bd;color:#e5d3aa;border:1px solid #806c48;padding:8px 11px;font:11px Tahoma}
-#hint{position:fixed;bottom:137px;right:15px;color:#c4b38e;font-size:10px;text-shadow:0 2px 5px #000}
-#dialogue,#settings,#intro{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#030605c9;padding:18px;z-index:5}
-.dialogbox{width:min(480px,100%);background:linear-gradient(145deg,#1b211d,#0c100f);border:1px solid #92794c;padding:22px 18px;box-shadow:0 12px 50px #000;text-align:center}
-.speaker{font-size:12px;color:#c7a66e;margin-bottom:12px;letter-spacing:1px}
-#dialogText{font-size:14px;line-height:2.2;color:#f0e5cf;white-space:pre-line}
-#choices{display:grid;gap:9px;margin-top:18px}
-.choice{background:#24251e;border:1px solid #806c48;color:#e9d8b5;padding:12px 10px;font:12px Tahoma;text-align:right;line-height:1.8}
-.choice:active{background:#5b4930}
-#continue{margin-top:18px;background:#80633c;border:1px solid #c8a875;color:white;padding:10px 24px;font:12px Tahoma}
-#settings .dialogbox{text-align:right}
-.setting{margin:17px 0;font-size:12px}
-.setting input{width:100%;accent-color:#b99a61;margin-top:9px}
-#closeSettings{background:#80633c;color:white;border:0;padding:10px 20px;font:12px Tahoma}
-#intro .dialogbox{padding:30px 20px}
-#intro h1{font-family:Georgia;letter-spacing:3px;color:#d9bd82;font-size:24px}
-#intro p{line-height:2.2;font-size:13px;color:#d9c9aa}
-#start{background:#80633c;color:white;border:1px solid #d5bd8c;padding:12px 30px;font:13px Tahoma}
-#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);color:#e8d5ad;font-size:12px;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap}
+:root{--gold:#d5b77b;--panel:rgba(13,18,17,.94)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#ead9b6;font-family:Tahoma,Arial;touch-action:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;background:#101715}
+#top{position:fixed;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.panel{background:rgba(12,18,17,.78);border:1px solid #8e754d;padding:7px 10px;border-radius:4px;box-shadow:0 3px 14px #0007;font-size:11px;backdrop-filter:blur(4px)}
+#title{font-family:Georgia,serif;letter-spacing:1.5px;color:#e3c88e;font-size:12px}#clock{white-space:nowrap}
+#hint{position:fixed;top:52px;right:13px;font-size:10px;color:#d6c49b;text-shadow:0 2px 5px #000;z-index:4;pointer-events:none}
+#message{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(90%,490px);background:var(--panel);border:1px solid #8d744c;padding:11px 15px;text-align:center;line-height:1.9;font-size:12px;display:none;z-index:8;box-shadow:0 8px 30px #0009}
+#controls{position:fixed;bottom:calc(13px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;z-index:6;pointer-events:none}
+#stick,#act,#soundBtn{pointer-events:auto;touch-action:none}
+#stick{width:108px;height:108px;border-radius:50%;border:1px solid #b39a69;background:#17201f99;position:relative;box-shadow:0 4px 16px #0006}
+#knob{width:44px;height:44px;border-radius:50%;background:#b39a69b8;border:1px solid #e6d2a3;position:absolute;left:31px;top:31px}
+#rightControls{display:flex;gap:9px;align-items:end}
+#act{width:72px;height:72px;border-radius:50%;background:#8b7044e8;border:2px solid #d5bd8c;color:#fff;font-size:12px;font-family:Tahoma;box-shadow:0 4px 15px #0008}
+#soundBtn{width:43px;height:43px;border-radius:50%;border:1px solid #b39a69;background:#17201fdd;color:#e9d4a7;font-size:17px}
+#dialog{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:12;padding:18px}
+#dialogBox{width:min(92vw,480px);background:linear-gradient(145deg,#20221e,#0d1211);border:1px solid #aa8b58;box-shadow:0 15px 50px #000c;padding:20px 18px;text-align:center}
+#speaker{color:#d9bd82;font-size:11px;margin-bottom:8px;letter-spacing:1px}#dialogText{font-size:14px;line-height:2;color:#f0e5ce;margin:0 0 16px}
+#choices{display:grid;gap:9px}.choice{width:100%;padding:11px 12px;border:1px solid #90764c;background:#29251d;color:#f0dfbd;font:12px Tahoma;line-height:1.7;text-align:right;border-radius:3px}.choice:active{background:#55432a}
+#start{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#26302a,#070909 72%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#startBox{max-width:430px}#start h1{font:26px Georgia,serif;letter-spacing:3px;color:#dfc48d;margin:0 0 10px}#start p{font-size:12px;line-height:2;color:#cbbd9e;margin:0 0 20px}#enter{background:#8b7044;border:1px solid #e0c58e;color:white;padding:13px 28px;font:13px Tahoma}
+#soundPanel{position:fixed;left:12px;top:52px;z-index:10;display:none;background:#101715ed;border:1px solid #806c48;padding:10px 12px;font-size:11px;line-height:2.1}
+@media(max-height:560px){#stick{width:82px;height:82px}#knob{left:23px;top:23px;width:34px;height:34px}#act{width:58px;height:58px}#message{bottom:88px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
-<div id="hud">
- <div class="hudbox" id="brand">THE LAST NIGHT</div>
- <div class="hudbox" id="clock">تهران ـ ۱۳۴۷ | ۲۳:۴۰</div>
-</div>
-
-<button id="menuButton">تنظیمات ⚙</button>
-<div id="toast"></div>
-<div id="hint">حرکت با کنترل لمسی | تعامل با دکمه</div>
-
-<div id="controls">
- <div id="stick"><div id="knob"></div></div>
- <button id="act">تعامل</button>
-</div>
-
-<div id="dialogue">
- <div class="dialogbox">
-  <div class="speaker" id="speaker">راوی</div>
-  <div id="dialogText"></div>
-  <div id="choices"></div>
-  <button id="continue" style="display:none">ادامه</button>
- </div>
-</div>
-
-<div id="settings">
- <div class="dialogbox">
-  <div class="speaker">تنظیمات صوتی</div>
-  <div class="setting">موسیقی <span id="mv">35</span>٪
-   <input id="musicVol" type="range" min="0" max="100" value="35">
-  </div>
-  <div class="setting">افکت‌ها <span id="ev">75</span>٪
-   <input id="effectVol" type="range" min="0" max="100" value="75">
-  </div>
-  <div class="setting">صدای محیط <span id="av">35</span>٪
-   <input id="ambVol" type="range" min="0" max="100" value="35">
-  </div>
-  <button id="closeSettings">بازگشت به بازی</button>
- </div>
-</div>
-
-<div id="intro">
- <div class="dialogbox">
-  <h1>THE LAST NIGHT</h1>
-  <p>تهران ـ ۱۳۴۷<br>ساعت ۲۳:۴۰<br><br>
-  باران بی‌وقفه می‌بارد.<br>
-  در عمارت، همه‌چیز آرام به نظر می‌رسد؛<br>
-  اما امشب قرار نیست شبی معمولی باشد.</p>
-  <button id="start">ورود به داستان</button>
- </div>
-</div>
-
+<div id="top"><div class="panel" id="title">THE LAST NIGHT</div><div class="panel" id="clock">تهران ـ ۱۳۴۷ | ۲۳:۴۰</div></div>
+<div id="hint">حرکت: دستهٔ سمت چپ · تعامل: دکمهٔ سمت راست</div>
+<div id="message"></div>
+<div id="soundPanel">صدا: <input id="volume" type="range" min="0" max="100" value="70" style="width:105px;vertical-align:middle"><br><span id="soundState">افکت‌ها فعال</span></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div id="rightControls"><button id="soundBtn" aria-label="تنظیم صدا">♫</button><button id="act">تعامل</button></div></div>
+<div id="dialog"><div id="dialogBox"><div id="speaker">THE LAST NIGHT</div><p id="dialogText"></p><div id="choices"></div></div></div>
+<div id="start"><div id="startBox"><h1>THE LAST NIGHT</h1><p>تهران، ۱۳۴۷ — ساعت ۲۳:۴۰<br>باران بی‌وقفه می‌بارد. در عمارت، کسی بیدار است که نباید باشد.<br><br>برای آغاز، صدا را فعال کن و وارد داستان شو.</p><button id="enter">ورود به داستان</button></div></div>
 <script>
-"use strict";
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const $=id=>document.getElementById(id);
-
-let W=innerWidth,H=innerHeight,DPR=1,scale=1,offsetX=0,offsetY=0;
-const WORLD={w:1400,h:1000};
-const camera={x:0,y:0};
-const player={x:700,y:790,face:0,walk:0};
-const samira={x:790,y:480};
-const picha={x:390,y:490,vx:.15,vy:.1,t:0,mode:"wander"};
-const joy={x:0,y:0};
-const keys={};
-let last=0,elapsed=0,phoneRang=false,clueFound=false;
-let samiraTrust=50,storyStep=0,started=false;
-let lastStepSound=0,toastTimer=null;
-let audio=null,musicGain=null,ambGain=null,effectGain=null;
-let audioReady=false;
-let musicLevel=.35,effectLevel=.75,ambLevel=.35;
-
-function resize(){
- DPR=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*DPR;canvas.height=H*DPR;
- scale=Math.min(W/1000,H/700);
- offsetX=(W-1000*scale)/2;
- offsetY=(H-700*scale)/2;
-}
-addEventListener("resize",resize);resize();
-
-function initAudio(){
- if(audioReady)return;
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return;
- audio=new AC();
- musicGain=audio.createGain();
- effectGain=audio.createGain();
- ambGain=audio.createGain();
- musicGain.gain.value=musicLevel*.14;
- effectGain.gain.value=effectLevel*.25;
- ambGain.gain.value=ambLevel*.10;
- musicGain.connect(audio.destination);
- effectGain.connect(audio.destination);
- ambGain.connect(audio.destination);
- audioReady=true;
- startMusic();
- startRainSound();
-}
-
-function tone(freq,duration,type="sine",volume=.2,channel="effect",endFreq=null){
- if(!audioReady)return;
- const osc=audio.createOscillator();
- const gain=audio.createGain();
- osc.type=type;
- osc.frequency.setValueAtTime(freq,audio.currentTime);
- if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,audio.currentTime+duration);
- gain.gain.setValueAtTime(.0001,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),audio.currentTime+.03);
- gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);
- osc.connect(gain);
- gain.connect(channel==="music"?musicGain:channel==="amb"?ambGain:effectGain);
- osc.start();osc.stop(audio.currentTime+duration+.04);
-}
-
-function startMusic(){
- if(!audioReady)return;
- const notes=[110,130.81,164.81,146.83];
- let i=0;
- setInterval(()=>{
-  if(!audioReady)return;
-  tone(notes[i%notes.length],3.5,"sine",.16,"music");
-  tone(notes[(i+2)%notes.length]/2,4,"triangle",.12,"music");
-  i++;
- },3500);
-}
-function startRainSound(){
- if(!audioReady)return;
- const length=audio.sampleRate*2;
- const buffer=audio.createBuffer(1,length,audio.sampleRate);
- const data=buffer.getChannelData(0);
- for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*.35;
- const src=audio.createBufferSource();
- src.buffer=buffer;src.loop=true;
- const filter=audio.createBiquadFilter();
- filter.type="lowpass";filter.frequency.value=700;
- const gain=audio.createGain();gain.gain.value=.5;
- src.connect(filter);filter.connect(gain);gain.connect(ambGain);src.start();
-}
-function soundPhone(){
- tone(440,.55,"sine",.8);
- setTimeout(()=>tone(520,.55,"sine",.8),650);
- setTimeout(()=>tone(440,.55,"sine",.8),1300);
-}
-function soundStep(){
- tone(75,.09,"triangle",.22,"effect",45);
-}
-function soundSelect(){
- tone(420,.12,"sine",.25);
-}
-function soundDoor(){
- tone(95,.35,"triangle",.4,"effect",65);
-}
-function applyAudioSettings(){
- if(!audioReady)return;
- musicGain.gain.value=musicLevel*.14;
- effectGain.gain.value=effectLevel*.25;
- ambGain.gain.value=ambLevel*.10;
-}
-
-function sayToast(t){
- $("toast").textContent=t;
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>$("toast").textContent="",3500);
-}
-function showDialogue(speaker,text,choices=[],callback=null){
- $("speaker").textContent=speaker;
- $("dialogText").textContent=text;
- $("choices").innerHTML="";
- $("continue").style.display=choices.length?"none":"inline-block";
- choices.forEach((choice,i)=>{
-  const b=document.createElement("button");
-  b.className="choice";
-  b.textContent=(i+1)+". "+choice.text;
-  b.onclick=()=>{
-   soundSelect();
-   $("dialogue").style.display="none";
-   if(callback)callback(i);
-  };
-  $("choices").appendChild(b);
- });
- $("continue").onclick=()=>{
-  soundSelect();
-  $("dialogue").style.display="none";
-  if(callback)callback(null);
- };
- $("dialogue").style.display="flex";
-}
-function saveGame(){
- const d={
-  x:player.x,y:player.y,
-  samiraTrust,storyStep,phoneRang,clueFound
- };
- localStorage.setItem("lastNightSave",JSON.stringify(d));
- sayToast("وضعیت بازی ذخیره شد");
-}
-function loadGame(){
- try{
-  const d=JSON.parse(localStorage.getItem("lastNightSave"));
-  if(!d)return false;
-  player.x=d.x;player.y=d.y;
-  samiraTrust=d.samiraTrust??50;
-  storyStep=d.storyStep??0;
-  phoneRang=!!d.phoneRang;
-  clueFound=!!d.clueFound;
-  return true;
- }catch(e){return false}
-}
-
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const msg=document.getElementById('message'),dialog=document.getElementById('dialog'),dialogText=document.getElementById('dialogText'),speaker=document.getElementById('speaker'),choices=document.getElementById('choices');
+let dpr=1,viewW=innerWidth,viewH=innerHeight,zoom=1,camX=0,camY=0,last=0,gameStarted=false;
+const WORLD={w:1000,h:700};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);viewW=innerWidth;viewH=innerHeight;canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);canvas.style.width=viewW+'px';canvas.style.height=viewH+'px';zoom=Math.max(viewW/1000,viewH/700)*1.06;}
+addEventListener('resize',resize);resize();
+const player={x:490,y:430,face:0,speed:0,walk:0};
+const samira={x:625,y:285,tx:625,ty:285,trust:0};
+const picha={x:325,y:260,vx:0,vy:0,t:0,step:0};
+const haj={x:850,y:570,visible:false,trust:0};
+let joy={x:0,y:0},keys={},phoneRang=false,phoneAnswered=false,story=0,clue=false,secretTold=false,farhadSuspicion=0,dialogOpen=false,nearby='';
+let rain=[];for(let i=0;i<190;i++)rain.push({x:Math.random()*1000,y:Math.random()*700,l:7+Math.random()*9,v:260+Math.random()*220});
+let ripples=[];for(let i=0;i<18;i++)ripples.push({x:Math.random()*1000,y:Math.random()*700,r:2+Math.random()*6,a:Math.random()});
+const audio={ctx:null,master:null,enabled:true,unlocked:false,rain:null,rainGain:null,stepAt:0,phoneTimer:null};
+function audioInit(){if(audio.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio.ctx=new AC();audio.master=audio.ctx.createGain();audio.master.gain.value=.7;audio.master.connect(audio.ctx.destination);}
+function audioUnlock(){audioInit();if(!audio.ctx)return;audio.ctx.resume();audio.unlocked=true;startRainAudio();}
+function gain(value,duration=.04){if(!audio.ctx||!audio.enabled)return null;const g=audio.ctx.createGain();g.gain.setValueAtTime(0,audio.ctx.currentTime);g.gain.linearRampToValueAtTime(value*Number(document.getElementById('volume').value)/100,audio.ctx.currentTime+duration);g.connect(audio.master);return g;}
+function tone(freq,dur,type='sine',vol=.12,slide=0){if(!audio.ctx||!audio.enabled)return;const t=audio.ctx.currentTime,o=audio.ctx.createOscillator(),g=gain(vol);if(!g)return;o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);o.connect(g);g.gain.setValueAtTime(vol*Number(document.getElementById('volume').value)/100,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur+.03);}
+function noise(dur,vol,filterFreq=900){if(!audio.ctx||!audio.enabled)return;const t=audio.ctx.currentTime,buffer=audio.ctx.createBuffer(1,Math.floor(audio.ctx.sampleRate*dur),audio.ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const src=audio.ctx.createBufferSource(),f=audio.ctx.createBiquadFilter(),g=gain(vol);if(!g)return;src.buffer=buffer;f.type='lowpass';f.frequency.value=filterFreq;src.connect(f);f.connect(g);g.gain.setValueAtTime(vol*Number(document.getElementById('volume').value)/100,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.start(t);}
+function startRainAudio(){if(!audio.ctx||audio.rain)return;const n=audio.ctx.createBuffer(1,audio.ctx.sampleRate*2,audio.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=audio.ctx.createBufferSource(),f=audio.ctx.createBiquadFilter(),g=audio.ctx.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=620;g.gain.value=.035*Number(document.getElementById('volume').value)/100;s.connect(f);f.connect(g);g.connect(audio.master);s.start();audio.rain=s;audio.rainGain=g;}
+function footstep(){if(!audio.ctx||!audio.enabled)return;const t=audio.ctx.currentTime;const g=gain(.17,.006);if(!g)return;const b=audio.ctx.createBuffer(1,Math.floor(audio.ctx.sampleRate*.085),audio.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const env=Math.pow(1-i/d.length,2);d[i]=(Math.random()*2-1)*env;}const s=audio.ctx.createBufferSource(),f=audio.ctx.createBiquadFilter();s.buffer=b;f.type='lowpass';const carpet=(player.x>480&&player.x<690&&((player.y>145&&player.y<260)||(player.y>390&&player.y<520)))||(player.x>735&&player.x<885&&player.y>370&&player.y<445);f.frequency.value=carpet?210:620;s.connect(f);f.connect(g);g.gain.setValueAtTime(.16*Number(document.getElementById('volume').value)/100,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);s.start(t);tone(72,.045,'sine',.055,-22);}
+function ringPhone(){if(!audio.ctx||!audio.enabled)return;let count=0;const ring=()=>{if(!phoneRang||phoneAnswered||count>7)return;tone(780,.32,'sine',.19);setTimeout(()=>tone(620,.32,'sine',.17),360);count++;audio.phoneTimer=setTimeout(ring,1500);};ring();}
+function thunder(){noise(.7,.19,180);tone(48,.85,'sawtooth',.045,-25);}
+function soundClick(){tone(420,.055,'triangle',.08,-100);}
+function say(t,ms=4300){msg.textContent=t;msg.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>msg.style.display='none',ms);}
+function showDialog(name,text,opts){dialogOpen=true;dialog.style.display='flex';speaker.textContent=name;dialogText.textContent=text;choices.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=o.label;b.addEventListener('click',()=>{soundClick();dialog.style.display='none';dialogOpen=false;o.run();});choices.appendChild(b);});}
+function closeDialog(){dialog.style.display='none';dialogOpen=false;}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function ellipse(x,y,rx,ry,c){
- ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function text(t,x,y,size=14,color='#e7d5ae'){ctx.fillStyle=color;ctx.font=size+'px Tahoma';ctx.textAlign='center';ctx.fillText(t,x,y)}
+function floor(x,y,w,h){rect(x,y,w,h,'#40352a');for(let i=0;i<9;i++)rect(x+i*w/9,y,1,h,'#584936');for(let i=0;i<7;i++)rect(x,y+i*h/7,w,1,'#584936')}
+function rug(x,y,w,h){rect(x+5,y+7,w,h,'#17100d');rect(x,y,w,h,'#713c2c');rect(x+8,y+8,w-16,h-16,'#a16a43');rect(x+14,y+14,w-28,h-28,'#63372c');ctx.strokeStyle='#d0a76a';ctx.lineWidth=3;ctx.strokeRect(x+8,y+8,w-16,h-16);ctx.strokeRect(x+18,y+18,w-36,h-36);for(let i=0;i<5;i++)rect(x+25+i*18,y+h/2-2,7,4,'#d7b779')}
+function wall(x,y,w,h){rect(x+8,y+9,w,h,'#080b0a');rect(x,y,w,h,'#594a36');rect(x,y,w,7,'#94764e');rect(x,y+h-7,w,7,'#30271e')}
+function table(x,y,w,h){ellipse(x+w/2,y+h/2+8,w/2+4,h/2+5,'#100e0b');rect(x,y,w,h,'#4c3020');rect(x+5,y+5,w-10,h-10,'#795337');rect(x+10,y+10,w-20,h-20,'#5a3b28')}
+function drawPool(){rect(85,85,290,170,'#25221b');rect(94,94,272,152,'#b6a078');rect(104,104,252,132,'#137c83');ctx.strokeStyle='#d5c18b';ctx.lineWidth=3;ctx.strokeRect(104,104,252,132);for(let i=0;i<6;i++){ctx.strokeStyle='#7bc2b477';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(115,120+i*19);ctx.lineTo(345,120+i*19);ctx.stroke()}ellipse(230,170,22,10,'#a3d5c044')}
+function drawLamp(x,y){const g=ctx.createRadialGradient(x,y,2,x,y,100);g.addColorStop(0,'#e8b76b55');g.addColorStop(1,'#e8b76b00');ctx.fillStyle=g;ctx.fillRect(x-100,y-100,200,200);ellipse(x,y,5,5,'#ffe2a1')}
+function drawHouse(){rect(0,0,1000,700,'#202a27');for(let y=0;y<700;y+=42)for(let x=0;x<1000;x+=55){rect(x+1,y+1,53,40,(x+y)%3?'#39413a':'#333c36');ctx.strokeStyle='#566052';ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,53,40)}drawPool();rect(55,285,340,20,'#564a37');for(const [x,y] of [[60,70],[420,90],[80,360],[410,360],[930,90],[925,350]]){ellipse(x+4,y+9,27,19,'#101a14');ellipse(x,y,25,20,'#314b32');ellipse(x-7,y-5,11,9,'#46603b')}
+ floor(450,75,500,550);floor(470,95,220,220);rug(505,155,145,105);wall(450,75,500,15);wall(450,75,15,550);wall(935,75,15,550);wall(450,610,195,15);wall(775,610,175,15);floor(710,95,210,220);rug(750,155,130,100);floor(470,340,220,245);rug(500,400,150,110);floor(710,340,210,245);wall(695,90,12,95);wall(695,215,12,100);wall(695,340,12,90);wall(695,455,12,145);rug(740,370,145,75);
+ table(520,115,85,40);rect(525,265,105,24,'#39251b');rect(535,250,85,18,'#79533b');ellipse(645,125,17,17,'#17110d');ellipse(645,125,8,8,'#a88a54');table(775,115,110,58);rect(800,105,28,8,'#181613');rect(850,126,17,24,'#9c7d4d');ellipse(865,145,10,7,'#171513');rect(510,450,135,75,'#2b211b');rect(515,455,125,22,'#c0a57c');rect(520,480,115,38,'#69463a');rect(688,170,25,43,'#70482e');rect(688,430,25,28,'#70482e');rect(650,625,120,18,'#92784d');drawLamp(570,170);drawLamp(810,170);drawLamp(570,470);
+ // subtle period details
+ ctx.strokeStyle='#a88c5d';ctx.lineWidth=2;ctx.strokeRect(462,87,476,536);for(let i=0;i<4;i++){rect(465+i*8,78,3,7,'#c4a36a')}text('حیاط عمارت',230,330,13,'#d7c59d');text('پذیرایی',580,90,12);text('دفتر امیر',815,90,12);text('اتاق خواب',580,365,12);
 }
-function line(x1,y1,x2,y2,c,w=1){
- ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+function drawPerson(x,y,color,coat=false,walking=0){ellipse(x,y+15,13,6,'#080a09aa');const swing=Math.sin(walking)*3;rect(x-8,y+5+swing,6,13,'#171717');rect(x+2,y+5-swing,6,13,'#171717');ellipse(x,y,13,17,color);ellipse(x,y-17,9,10,'#bd916d');ellipse(x,y-23,9,5,'#211a16');if(coat)rect(x-10,y-2,20,7,'#17191a')}
+function drawCat(x,y){ellipse(x,y+13,22,7,'#07090899');ctx.strokeStyle='#111';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+14,y+2);ctx.quadraticCurveTo(x+32,y-15,x+24,y-25);ctx.stroke();ellipse(x,y,21,12,'#101112');ellipse(x-5,y+6,10,8,'#f0e9dc');ellipse(x-13,y-10,12,11,'#111');ctx.fillStyle='#111';ctx.beginPath();ctx.moveTo(x-23,y-13);ctx.lineTo(x-22,y-27);ctx.lineTo(x-12,y-19);ctx.fill();ctx.beginPath();ctx.moveTo(x-10,y-18);ctx.lineTo(x-3,y-28);ctx.lineTo(x-2,y-13);ctx.fill();ellipse(x-19,y-7,5,4,'#f4eee5');ellipse(x-17,y-13,2.4,2.8,'#e8bd45');ellipse(x-8,y-13,2.4,2.8,'#e8bd45');ellipse(x-11,y+10,5,3,'#eee9df');ellipse(x+8,y+10,5,3,'#eee9df')}
+function drawRain(dt){ctx.strokeStyle='#a7c4d255';ctx.lineWidth=1;for(const r of rain){ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-5,r.y+r.l);ctx.stroke();r.x-=dt*.055*r.v/100;r.y+=dt*r.v/1000;if(r.y>700){r.y=-10;r.x=Math.random()*1000}}for(const p of ripples){p.a+=dt*.0007;if(p.a>1){p.a=0;p.x=Math.random()*430;p.y=Math.random()*600}ctx.strokeStyle=`rgba(170,195,180,${.22*(1-p.a)})`;ctx.beginPath();ctx.ellipse(p.x,p.y,3+p.a*11,1+p.a*4,0,0,Math.PI*2);ctx.stroke()}}
+function lighting(){const g=ctx.createRadialGradient(player.x,player.y,50,player.x,player.y,440);g.addColorStop(0,'#00000000');g.addColorStop(1,'#030707a8');ctx.fillStyle=g;ctx.fillRect(0,0,1000,700);}
+function update(dt){let ix=joy.x,iy=joy.y;if(keys.ArrowUp||keys.w)iy=-1;if(keys.ArrowDown||keys.s)iy=1;if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;const len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len}const moving=len>.08&&!dialogOpen;player.speed=moving?1:0;if(moving){const oldX=player.x,oldY=player.y;const speed=.145;player.x+=ix*dt*speed;player.y+=iy*dt*speed;player.x=Math.max(28,Math.min(972,player.x));player.y=Math.max(28,Math.min(672,player.y)); // walls and furniture collision
+ if(player.x>438&&player.x<960&&player.y>65&&player.y<635){if(player.x<468||player.x>932){player.x=oldX}if(player.y<88||(player.y>615&&!(player.x>645&&player.x<775))){player.y=oldY}if(player.x>690&&player.x<710&&((player.y>90&&player.y<170)||(player.y>215&&player.y<430)||(player.y>458&&player.y<605))){player.x=oldX}if(player.x>510&&player.x<610&&player.y>105&&player.y<165){player.x=oldX;player.y=oldY}if(player.x>770&&player.x<890&&player.y>100&&player.y<175){player.x=oldX;player.y=oldY}}
+ player.face=Math.atan2(iy,ix);player.walk+=dt*.018;if(audio.unlocked&&performance.now()-audio.stepAt>360){footstep();audio.stepAt=performance.now()}}
+ picha.t+=dt;if(picha.t>2100){picha.t=0;const a=Math.random()*Math.PI*2;picha.vx=Math.cos(a)*(.12+Math.random()*.2);picha.vy=Math.sin(a)*(.12+Math.random()*.2)}picha.x+=picha.vx*dt*.04;picha.y+=picha.vy*dt*.04;picha.x=Math.max(35,Math.min(430,picha.x));picha.y=Math.max(35,Math.min(585,picha.y));if(Math.hypot(player.x-picha.x,player.y-picha.y)<105&&Math.random()<.006){picha.vx=(player.x-picha.x)*.002;picha.vy=(player.y-picha.y)*.002}
+ if(story>=2&&story<4&&haj.visible){haj.x+=(820-haj.x)*Math.min(1,dt*.0003);haj.y+=(530-haj.y)*Math.min(1,dt*.0003)}
+ // camera follows Amir; slight zoom-in without stretching the scene
+ const visibleW=viewW/(dpr*zoom),visibleH=viewH/(dpr*zoom);camX=Math.max(0,Math.min(WORLD.w-visibleW,player.x-visibleW/2));camY=Math.max(0,Math.min(WORLD.h-visibleH,player.y-visibleH/2));
 }
-function label(t,x,y,size=13,color="#ddc79b"){
- ctx.save();ctx.font=size+"px Tahoma";ctx.textAlign="center";
- ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillStyle=color;
- ctx.fillText(t,x,y);ctx.restore();
-}
-function floor(x,y,w,h,c){
- rect(x,y,w,h,c);
- for(let a=x+18;a<x+w;a+=55)line(a,y,a,y+h,"#ffffff09");
- for(let b=y+18;b<y+h;b+=45)line(x,b,x+w,b,"#ffffff09");
-}
-function rug(x,y,w,h){
- rect(x+5,y+7,w,h,"#17100d");
- rect(x,y,w,h,"#713c2c");
- rect(x+8,y+8,w-16,h-16,"#a16a43");
- rect(x+15,y+15,w-30,h-30,"#63372c");
- ctx.strokeStyle="#d0a76a";ctx.lineWidth=3;
- ctx.strokeRect(x+8,y+8,w-16,h-16);
- ctx.strokeRect(x+18,y+18,w-36,h-36);
-}
-function wall(x,y,w,h){
- rect(x+7,y+8,w,h,"#080a09");
- rect(x,y,w,h,"#594a36");
- rect(x,y,w,6,"#a1875c");
- rect(x,y+h-6,w,6,"#30271e");
-}
-function table(x,y,w,h){
- ellipse(x+w/2,y+h/2+9,w/2+5,h/2+5,"#090a09");
- rect(x,y,w,h,"#4c3020");rect(x+5,y+5,w-10,h-10,"#795337");
- rect(x+10,y+10,w-20,h-20,"#5a3b28");
-}
-function lamp(x,y){
- const g=ctx.createRadialGradient(x,y,2,x,y,100);
- g.addColorStop(0,"#e8b76b35");g.addColorStop(1,"#e8b76b00");
- ctx.fillStyle=g;ctx.fillRect(x-100,y-100,200,200);
- ellipse(x,y,5,5,"#ffe2a1");
-}
-
-function drawPool(){
- rect(70,80,330,200,"#28231b");
- rect(80,90,310,180,"#b6a078");
- rect(92,102,286,156,"#11777b");
- ctx.strokeStyle="#d5c18b";ctx.lineWidth=4;ctx.strokeRect(92,102,286,156);
- for(let i=0;i<7;i++)line(105,120+i*20,365,120+i*20,"#7bc2b477");
-}
-function drawGarden(){
- rect(0,0,WORLD.w,WORLD.h,"#202a24");
- for(let y=0;y<WORLD.h;y+=44){
-  for(let x=0;x<WORLD.w;x+=58){
-   rect(x+1,y+1,56,42,(x+y)%3?"#39413a":"#333c36");
-  }
- }
- drawPool();
- for(const [x,y] of [[45,50],[440,65],[60,390],[430,410],[1280,70],[1280,400],[100,900],[1280,900]]){
-  ellipse(x+4,y+12,32,21,"#101a14");
-  ellipse(x,y,30,25,"#314b32");
-  ellipse(x-8,y-6,13,11,"#46603b");
- }
-}
-function drawHouse(){
- drawGarden();
- floor(480,100,850,760,"#40352a");
- floor(500,120,350,300,"#514231");
- rug(555,205,235,150);
- floor(870,120,430,300,"#46382c");
- rug(965,210,220,145);
- floor(500,455,350,365,"#46392d");
- rug(550,555,240,150);
- floor(870,455,430,365,"#4c4031");
- rug(980,540,210,115);
-
- wall(480,100,850,20);wall(480,100,20,760);wall(1310,100,20,760);
- wall(480,840,250,20);wall(900,840,430,20);
- wall(850,120,16,115);wall(850,300,16,120);
- wall(850,455,16,110);wall(850,660,16,160);
-
- table(570,145,120,65);
- rect(555,355,190,28,"#39251b");
- rect(570,340,160,20,"#79533b");
- ellipse(760,160,22,22,"#17110d");
- ellipse(760,160,10,10,"#a88a54");
-
- table(1010,145,180,85);
- rect(1040,132,35,9,"#171513");
- ellipse(1160,180,13,10,"#171513");
- rect(1120,190,25,35,"#9c7d4d");
- label("تلفن",1160,165,11);
-
- rect(560,610,190,110,"#2b211b");
- rect(567,617,176,35,"#c0a57c");
- rect(575,657,160,55,"#69463a");
-
- lamp(690,280);lamp(1080,280);lamp(690,680);
-
- // نوشته‌های بدون کادر
- label("حیاط",240,320,15,"#d4c29c");
- label("پذیرایی",675,145,13);
- label("دفتر امیر",1080,145,13);
- label("اتاق خواب",675,485,13);
- label("راهرو",1080,485,13);
- label("ورودی عمارت",815,905,14);
-}
-
-const obstacles=[
- {x:480,y:100,w:850,h:20},{x:480,y:100,w:20,h:760},
- {x:1310,y:100,w:20,h:760},{x:480,y:840,w:250,h:20},
- {x:900,y:840,w:430,h:20},{x:850,y:120,w:16,h:115},
- {x:850,y:300,w:16,h:120},{x:850,y:455,w:16,h:110},
- {x:850,y:660,w:16,h:160},{x:70,y:80,w:330,h:200},
- {x:570,y:145,w:120,h:65},{x:1010,y:145,w:180,h:85},
- {x:560,y:610,w:190,h:110},{x:555,y:340,w:190,h:28}
-];
-function blocked(x,y,r=12){
- return obstacles.some(o=>{
-  const px=Math.max(o.x,Math.min(x,o.x+o.w));
-  const py=Math.max(o.y,Math.min(y,o.y+o.h));
-  return Math.hypot(x-px,y-py)<r;
- });
-}
-function movePlayer(dx,dy,dt){
- const speed=dt*.17;
- const nx=player.x+dx*speed,ny=player.y+dy*speed;
- if(!blocked(nx,player.y))player.x=nx;
- if(!blocked(player.x,ny))player.y=ny;
- if(Math.abs(dx)+Math.abs(dy)>.05){
-  player.face=Math.atan2(dy,dx);
-  player.walk+=.22;
-  if(performance.now()-lastStepSound>390){
-   soundStep();lastStepSound=performance.now();
-  }
- }
-}
-function drawPerson(p,color,isPlayer=false){
- const moving=isPlayer?(Math.abs(joy.x)+Math.abs(joy.y)>.1):false;
- const bob=moving?Math.sin(player.walk)*2:0;
- ellipse(p.x,p.y+13,17,7,"#080a09aa");
- rect(p.x-9,p.y+5+bob,7,15,"#171717");
- rect(p.x+2,p.y+5-bob,7,15,"#171717");
- ellipse(p.x,p.y,15,19,color);
- ellipse(p.x,p.y-20,10,11,"#bd916d");
- ellipse(p.x,p.y-27,10,5,"#211a16");
- if(isPlayer){
-  rect(p.x-12,p.y-3,24,9,"#111719");
-  line(p.x,p.y-4,p.x,p.y+10,"#aa8d60",2);
- }
-}
-function drawCat(x,y){
- ellipse(x,y+15,23,7,"#07090899");
- ctx.strokeStyle="#111";ctx.lineWidth=6;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(x+15,y+2);ctx.quadraticCurveTo(x+35,y-15,x+25,y-27);ctx.stroke();
- ellipse(x,y,21,12,"#101112");
- ellipse(x-5,y+6,10,8,"#f0e9dc");
- ellipse(x-13,y-10,12,11,"#111");
- ctx.fillStyle="#111";
- ctx.beginPath();ctx.moveTo(x-23,y-13);ctx.lineTo(x-22,y-27);ctx.lineTo(x-12,y-19);ctx.fill();
- ctx.beginPath();ctx.moveTo(x-10,y-18);ctx.lineTo(x-3,y-28);ctx.lineTo(x-2,y-13);ctx.fill();
- ellipse(x-19,y-7,5,4,"#f4eee5");
- ellipse(x-17,y-13,2.4,2.8,"#e8bd45");
- ellipse(x-8,y-13,2.4,2.8,"#e8bd45");
- ellipse(x-11,y+10,5,3,"#eee9df");
- ellipse(x+8,y+10,5,3,"#eee9df");
-}
-function updateCat(dt){
- picha.t+=dt;
- if(picha.t>2500){
-  picha.t=0;
-  if(Math.random()<.25){picha.mode="sleep";picha.vx=0;picha.vy=0;}
-  else{
-   picha.mode="wander";
-   const a=Math.random()*Math.PI*2;
-   picha.vx=Math.cos(a)*.35;picha.vy=Math.sin(a)*.35;
-  }
- }
- if(picha.mode==="sleep"&&picha.t>1200)picha.mode="wander";
- const d=Math.hypot(player.x-picha.x,player.y-picha.y);
- if(d<120&&Math.random()<.015){
-  picha.mode="follow";
-  picha.vx=(player.x-picha.x)*.003;picha.vy=(player.y-picha.y)*.003;
- }
- if(d>190&&picha.mode==="follow")picha.mode="wander";
- const nx=picha.x+picha.vx*dt*.04,ny=picha.y+picha.vy*dt*.04;
- if(!blocked(nx,ny,9)){picha.x=nx;picha.y=ny;}
- else{picha.vx*=-1;picha.vy*=-1;}
- picha.x=Math.max(30,Math.min(440,picha.x));
- picha.y=Math.max(30,Math.min(780,picha.y));
-}
-
-const rain=Array.from({length:220},()=>({x:Math.random()*WORLD.w,y:Math.random()*WORLD.h,s:250+Math.random()*250}));
-function drawRain(dt){
- ctx.strokeStyle="#91a9a566";ctx.lineWidth=1;
- for(const r of rain){
-  line(r.x,r.y,r.x-6,r.y+15,"#91a9a566");
-  r.x-=dt*.08;r.y+=r.s*dt/1000;
-  if(r.y>WORLD.h){r.y=-20;r.x=Math.random()*WORLD.w;}
-  if(r.x<0)r.x=WORLD.w;
- }
-}
-function drawLighting(){
- const g=ctx.createRadialGradient(player.x,player.y,35,player.x,player.y,410);
- g.addColorStop(0,"#00000000");g.addColorStop(1,"#02060599");
- ctx.fillStyle=g;ctx.fillRect(0,0,WORLD.w,WORLD.h);
-}
-function update(dt){
- elapsed+=dt;
- let dx=joy.x,dy=joy.y;
- if(keys.ArrowLeft||keys.a)dx=-1;
- if(keys.ArrowRight||keys.d)dx=1;
- if(keys.ArrowUp||keys.w)dy=-1;
- if(keys.ArrowDown||keys.s)dy=1;
- const len=Math.hypot(dx,dy);
- if(len>1){dx/=len;dy/=len;}
- movePlayer(dx,dy,dt);
- updateCat(dt);
-
- const viewW=1000,viewH=700;
- const targetX=player.x-viewW/2,targetY=player.y-viewH/2;
- camera.x+=(targetX-camera.x)*.09;
- camera.y+=(targetY-camera.y)*.09;
- camera.x=Math.max(0,Math.min(WORLD.w-viewW,camera.x));
- camera.y=Math.max(0,Math.min(WORLD.h-viewH,camera.y));
-
- if(!phoneRang&&elapsed>9000&&started){
-  phoneRang=true;soundPhone();
-  sayToast("تلفن دفتر به صدا درآمد...");
-  showDialogue("راوی","صدای زنگ تلفن در عمارت می‌پیچد. سمیرا از اتاق بیرون می‌آید. هیچ‌کس جز تو جرئت نزدیک شدن به تلفن را ندارد.",[],()=>{
-   showDialogue("مرد ناشناس","امیر... یکی از افراد خودت اطلاعات خانواده را به پلیس داده. فردا ممکن است خیلی دیر باشد.",[
-    {text:"به حاج‌رضا اعتماد می‌کنم و موضوع را به او می‌سپارم."},
-    {text:"خودم مخفیانه تحقیق می‌کنم."},
-    {text:"موضوع را با سمیرا در میان می‌گذارم."}
-   ],choicePhone);
-  });
- }
-}
-function render(dt){
- ctx.setTransform(DPR,0,0,DPR,0,0);
- ctx.clearRect(0,0,W,H);
- ctx.setTransform(DPR*scale,0,0,DPR*scale,DPR*offsetX-camera.x*DPR*scale,DPR*offsetY-camera.y*DPR*scale);
- drawHouse();
- drawPerson(samira,"#563d37");
- label("سمیرا",samira.x,samira.y-42,13);
- drawCat(picha.x,picha.y);
- drawPerson(player,"#17191b",true);
- label("امیر",player.x,player.y-43,13,"#e4c78e");
- drawRain(dt);
- drawLighting();
-}
-
-function choicePhone(i){
- if(i===0){
-  samiraTrust-=5;storyStep=1;
-  showDialogue("راوی","تصمیم گرفتی به حاج‌رضا اعتماد کنی. سمیرا چیزی نمی‌گوید، اما نگاهش سرد می‌شود. شاید او هم چیزی می‌داند.",[],()=>{
-   saveGame();
-   sayToast("مسیر داستان: اعتماد به حاج‌رضا");
-  });
- }else if(i===1){
-  storyStep=2;clueFound=true;
-  showDialogue("راوی","تصمیم گرفتی خودت تحقیق کنی. تماس را قطع می‌کنی و به یادداشت روی میز دفتر فکر می‌کنی. باید آن را پیدا کنی.",[],()=>{
-   saveGame();
-   sayToast("مسیر داستان: تحقیق مخفیانه");
-  });
- }else{
-  samiraTrust+=15;storyStep=3;
-  showDialogue("سمیرا","پس بالاخره تصمیم گرفتی با من حرف بزنی... امیر، من چند شب پیش صدای صحبت دو نفر را در راهرو شنیدم. یکی از آن‌ها اسم حاج‌رضا را آورد.",[],()=>{
-   saveGame();
-   sayToast("مسیر داستان: اعتماد به سمیرا");
-  });
- }
-}
-
-function interact(){
- initAudio();
- const dS=Math.hypot(player.x-samira.x,player.y-samira.y);
- const dP=Math.hypot(player.x-picha.x,player.y-picha.y);
-
- if(dP<65){
-  tone(700,.18,"sine",.15);
-  showDialogue("پیچا","پیچا خودش را به پایت می‌مالد و با چشم‌های طلایی‌اش نگاهت می‌کند. صدای خرخر آرامی از او شنیده می‌شود.",[]);
-  return;
- }
- if(dS<85){
-  if(storyStep===3){
-   showDialogue("سمیرا","هنوز نمی‌دانم باید به چه کسی اعتماد کنیم. فقط مراقب خودت باش.",[]);
-  }else{
-   showDialogue("سمیرا","امیر... از وقتی تلفن زنگ زده، احساس خوبی ندارم. قول بده چیزی را از من پنهان نکنی.",[
-    {text:"به او قول می‌دهم."},{text:"می‌گویم فعلاً چیزی نمی‌دانم."}
-   ],i=>{
-    if(i===0)samiraTrust+=5;
-    else samiraTrust-=3;
-    saveGame();
-   });
-  }
-  return;
- }
- if(player.x>970&&player.y<340){
-  if(!phoneRang)sayToast("تلفن قدیمی هنوز ساکت است.");
-  else showDialogue("تلفن","صدای مرد ناشناس: وقت زیادی نداریم امیر. به هیچ‌کس اعتماد نکن.",[]);
-  return;
- }
- if(player.x>950&&player.y<430){
-  clueFound=true;
-  showDialogue("یادداشت","یک تکه کاغذ نیمه‌سوخته روی میز افتاده است.\n\n«قرار فردا لغو نشود. پول به دست خودم می‌رسد.»\n\nپایین کاغذ فقط یک حرف دیده می‌شود: ف",[
-   {text:"یادداشت را مخفی می‌کنم."},{text:"دنبال صاحب یادداشت می‌گردم."}
-  ],i=>{
-   storyStep=4;
-   if(i===0)sayToast("سرنخ در جیب امیر پنهان شد");
-   else sayToast("تصمیم گرفتی دنبال صاحب یادداشت بگردی");
-   saveGame();
-  });
-  return;
- }
- if(player.y>800&&player.x>700&&player.x<900){
-  showDialogue("ورودی عمارت","در بزرگ عمارت به حیاط باز می‌شود. خیابان خیس و تاریک است. هنوز زمان بیرون رفتن نرسیده.",[]);
-  return;
- }
- if(player.x>480&&player.x<850&&player.y>455){
-  sayToast("اتاق خواب امیر و سمیرا");
-  return;
- }
- sayToast("صدای باران و تیک‌تاک ساعت...");
-}
-
-$("act").addEventListener("pointerdown",e=>{
- e.preventDefault();interact();
-});
-const stick=$("stick"),knob=$("knob");
-let active=false;
-function moveStick(e){
- const r=stick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
- const max=36,len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max;}
- joy.x=dx/max;joy.y=dy/max;
- knob.style.left=(33+dx)+"px";knob.style.top=(33+dy)+"px";
-}
-function stopStick(){
- active=false;joy.x=0;joy.y=0;knob.style.left="33px";knob.style.top="33px";
-}
-stick.addEventListener("pointerdown",e=>{active=true;stick.setPointerCapture(e.pointerId);moveStick(e);});
-stick.addEventListener("pointermove",e=>{if(active)moveStick(e);});
-stick.addEventListener("pointerup",stopStick);
-stick.addEventListener("pointercancel",stopStick);
-
-addEventListener("keydown",e=>{
- keys[e.key]=true;
- if(e.key===" "||e.key==="Enter")interact();
- if(e.key.toLowerCase()==="k")saveGame();
- if(e.key.toLowerCase()==="l"){
-  if(loadGame())sayToast("آخرین ذخیره بارگذاری شد");
- }
-});
-addEventListener("keyup",e=>keys[e.key]=false);
-
-$("menuButton").onclick=()=>{
- initAudio();
- $("settings").style.display="flex";
-};
-$("closeSettings").onclick=()=>$("settings").style.display="none";
-
-$("musicVol").oninput=e=>{
- musicLevel=Number(e.target.value)/100;
- $("mv").textContent=e.target.value;applyAudioSettings();
-};
-$("effectVol").oninput=e=>{
- effectLevel=Number(e.target.value)/100;
- $("ev").textContent=e.target.value;applyAudioSettings();
-};
-$("ambVol").oninput=e=>{
- ambLevel=Number(e.target.value)/100;
- $("av").textContent=e.target.value;applyAudioSettings();
-};
-
-$("start").onclick=()=>{
- initAudio();
- if(audio&&audio.state==="suspended")audio.resume();
- started=true;
- $("intro").style.display="none";
- showDialogue("راوی","تهران، ۱۳۴۷. ساعت ۲۳:۴۰.\n\nامیر پشت میز دفترش نشسته است. سمیرا در اتاق کناری است و پیچا روی مبل خوابیده. بیرون، باران بند نمی‌آید.",[],()=>{
-  sayToast("به تلفن و یادداشت دفتر توجه کن");
- });
-};
-
-if(localStorage.getItem("lastNightSave")){
- loadGame();
-}
-$("intro").style.display="flex";
-
-function loop(t){
- const dt=Math.min(40,t-last||16);last=t;
- update(dt);render(dt);
- requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+function render(dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);drawHouse();drawPerson(samira.x,samira.y,'#563d37',false,0);text('سمیرا',samira.x,samira.y-37,11);drawCat(picha.x,picha.y);drawPerson(player.x,player.y,'#17191b',true,player.walk);text('امیر',player.x,player.y-38,11,'#e4c78e');if(haj.visible){drawPerson(haj.x,haj.y,'#242b2c',true,0);text('حاج‌رضا',haj.x,haj.y-38,11,'#d9bd82')}drawRain(dt);lighting();ctx.restore();}
+function visibleW(){return viewW/(dpr*zoom)}function visibleH(){return viewH/(dpr*zoom)}
+function loop(t){const dt=Math.min(40,t-last||16);last=t;update(dt);render(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function distance(x,y){return Math.hypot(player.x-x,player.y-y)}
+function interact(){if(dialogOpen)return;audioUnlock();const dP=distance(picha.x,picha.y),dS=distance(samira.x,samira.y),dH=haj.visible?distance(haj.x,haj.y):999;
+ if(dP<62){tone(600,.07,'sine',.08);showDialog('پیچا','پیچا خرخر کوتاهی می‌کند و خودش را به دستت می‌مالد. بعد ناگهان به سمت راهروی دفتر خیره می‌شود؛ انگار چیزی توجهش را جلب کرده.',[{label:'نوازشش کن',run:()=>say('پیچا آرام می‌شود، اما نگاهش هنوز به راهروست.')},{label:'دنبالش برو',run:()=>{clue=true;say('پیچا تو را تا کنار میز دفتر راهنمایی می‌کند. زیر لبهٔ میز، تکه‌ای کاغذ سوخته گیر کرده است.');}}]);return}
+ if(dS<78){if(story>=3){showDialog('سمیرا','امیر، من از حاج‌رضا می‌ترسم. نه به خاطر چیزی که می‌گوید؛ به خاطر چیزهایی که نمی‌گوید. اگر چیزی فهمیدی، از من پنهان نکن.',[{label:'به او اعتماد کن و ماجرا را بگو',run:()=>{samira.trust+=2;secretTold=true;say('سمیرا دستت را می‌گیرد. اعتمادش بیشتر شد.');}},{label:'فعلاً چیزی نگو',run:()=>{samira.trust--;say('سمیرا سکوت می‌کند؛ فاصله‌ای کوچک میان شما می‌افتد.')}}]);}else say('سمیرا: امیر... از وقتی تلفن زنگ زد، حس می‌کنم یک نفر در این خانه غریبه شده.');return}
+ if(dH<90){showDialog('حاج‌رضا','حاج‌رضا کلاهش را از سر برمی‌دارد. «آقا، من سی سال کنار این خانواده بودم. اگر قرار است به کسی شک کنید، اول به من نگاه کنید؛ من جواب می‌دهم.»', [{label:'مستقیم بپرس: چه کسی با پلیس در ارتباط است؟',run:()=>{haj.trust--;farhadSuspicion++;story=4;say('حاج‌رضا مکث می‌کند: «اسم فرهاد را از کجا شنیدید؟»');}},{label:'وانمود کن به او اعتماد داری',run:()=>{haj.trust++;story=4;say('حاج‌رضا آرام می‌شود؛ اما نگاهش برای لحظه‌ای به در دفتر می‌افتد.');}},{label:'مدرک را نشانش بده',run:()=>{if(clue){story=4;farhadSuspicion+=2;say('رنگ از صورت حاج‌رضا می‌پرد. «این کاغذ نباید دست شما می‌رسید...»');}else say('هنوز مدرکی نداری که نشانش بدهی.');}}]);return}
+ if(player.x>735&&player.y<235){if(!phoneRang){say('تلفن قدیمی هنوز ساکت است.');return}if(!phoneAnswered){phoneAnswered=true;clearTimeout(audio.phoneTimer);tone(330,.12,'triangle',.08);showDialog('تماس ناشناس','صدای مردی خسته و مضطرب: «امیر... یکی از افراد خودت اطلاعات خانواده را به پلیس داده. فردا ممکن است خیلی دیر باشد. اسمش را نمی‌دانم؛ اما رد پول از دفتر حساب‌وکتاب می‌گذرد.»',[{label:'به حاج‌رضا اعتماد کن؛ او موضوع را حل می‌کند',run:()=>{story=1;samira.trust--;haj.trust++;haj.visible=true;haj.x=850;haj.y=560;say('حاج‌رضا را خواستی. سمیرا از تصمیم تو دلخور شد.');}},{label:'موضوع را پنهانی بررسی کن',run:()=>{story=2;clue=false;haj.visible=true;haj.x=850;haj.y=560;say('تصمیم گرفتی فعلاً به کسی چیزی نگویی. حاج‌رضا وارد عمارت شد.');}},{label:'همه‌چیز را به سمیرا بگو',run:()=>{story=3;samira.trust+=2;secretTold=true;haj.visible=true;haj.x=850;haj.y=560;say('سمیرا حقیقت را می‌داند. حاج‌رضا پشت در منتظر است.');}}]);}else say('گوشی تلفن هنوز گرم است. تماس قطع شده، اما جملهٔ آخر در ذهنت تکرار می‌شود.');return}
+ if(player.x>745&&player.x<915&&player.y>235&&player.y<330){showDialog('میز دفتر','دفتر حساب‌وکتاب باز مانده. چند پرداخت بی‌نام ثبت شده و کنار یکی از آن‌ها فقط حرف «ف» دیده می‌شود.',[{label:'یادداشت را بردار',run:()=>{clue=true;farhadSuspicion++;say('سرنخ تازه‌ای پیدا کردی: حرف «ف». شاید فرهاد، اما هنوز مدرک قطعی نیست.');}},{label:'دفتر را همان‌طور بگذار',run:()=>say('فعلاً چیزی را جابه‌جا نمی‌کنی.')}]);return}
+ if(player.x>450&&player.x<700&&player.y>390){say('اتاق خواب ساکت است. باران به شیشه‌های رنگی می‌کوبد.');return}
+ if(story>=4){showDialog('سایه‌های عمارت','حاج‌رضا چیزی را پنهان می‌کند. سمیرا منتظر تصمیم توست و حرف «ف» در دفتر حساب‌وکتاب تکرار می‌شود.',[{label:'از حاج‌رضا بخواه همه‌چیز را تعریف کند',run:()=>say('حاج‌رضا می‌گوید: «این ماجرا از معاملهٔ بندر شروع شد؛ فرهاد فقط آخرین حلقه است.»')},{label:'به سراغ فرهاد برو',run:()=>{farhadSuspicion+=1;say('نام فرهاد را در ذهن نگه می‌داری. هنوز باید مدرک بیشتری پیدا کنی.')}}]);return}
+ say('صدای باران، تیک‌تاک ساعت و خش‌خش برگ‌ها در حیاط شنیده می‌شود.');}
+document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefault();audioUnlock();interact()});
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let active=false;
+function moveStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=35;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;knob.style.left=(31+dx)+'px';knob.style.top=(31+dy)+'px'}
+stick.addEventListener('pointerdown',e=>{audioUnlock();active=true;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(active)moveStick(e)});function stopStick(){active=false;joy.x=0;joy.y=0;knob.style.left='31px';knob.style.top='31px'}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}});addEventListener('keyup',e=>{keys[e.key]=false});
+document.getElementById('soundBtn').addEventListener('click',()=>{const p=document.getElementById('soundPanel');p.style.display=p.style.display==='block'?'none':'block';audioUnlock()});document.getElementById('volume').addEventListener('input',e=>{if(audio.master)audio.master.gain.value=Number(e.target.value)/100;if(audio.rainGain)audio.rainGain.gain.value=.035*Number(e.target.value)/100});
+document.getElementById('enter').addEventListener('click',()=>{audioUnlock();document.getElementById('start').style.display='none';gameStarted=true;tone(220,.45,'sine',.06,-60);say('تهران، سال ۱۳۴۷ ـ ساعت ۲۳:۴۰. باران می‌بارد. امیر پشت میز نشسته است. تلفن دفتر به صدا درمی‌آید...',5000);setTimeout(()=>{phoneRang=true;say('صدای زنگ تلفن در عمارت می‌پیچد. باید به دفتر بروی و جواب بدهی.',5500);ringPhone();},4200);setTimeout(()=>{if(Math.random()<.45)thunder()},8000)});
+// prevent accidental page gestures on mobile
+ document.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 </script>
 </body>
 </html>
