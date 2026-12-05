@@ -1,1 +1,432 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE LAST NIGHT | آخرین شب مافیا</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100e0b;color:#e8d8b5;
+ font-family:Tahoma,Arial,sans-serif;
+ user-select:none;overflow:hidden
+}
+header{
+ text-align:center;padding:10px 5px;
+ background:#19140f;border-bottom:1px solid #80643b
+}
+header h2{margin:0;font-size:19px;letter-spacing:2px;color:#d9bd83}
+header small{color:#9e8965;font-size:11px}
+#scene{
+ width:100%;max-width:950px;margin:auto;
+ position:relative;background:#211a12
+}
+canvas{
+ display:block;width:100%;height:auto;
+ touch-action:none
+}
+#message{
+ position:absolute;top:8px;left:8px;right:8px;
+ text-align:center;background:#17130edb;
+ border:1px solid #816943;padding:8px;
+ font-size:12px;pointer-events:none
+}
+#controls{
+ max-width:950px;margin:auto;display:flex;
+ justify-content:space-between;align-items:center;
+ padding:10px 18px 14px;background:#17130f
+}
+#stick{
+ width:112px;height:112px;border-radius:50%;
+ border:2px solid #806b48;background:#302719;
+ position:relative;touch-action:none
+}
+#knob{
+ width:42px;height:42px;border-radius:50%;
+ background:#b99a62;border:2px solid #e1c58f;
+ position:absolute;left:33px;top:33px
+}
+#interact{
+ width:90px;height:68px;border:1px solid #b99a62;
+ background:#4a3520;color:#f5dfb5;
+ border-radius:12px;font-size:14px;font-weight:bold
+}
+#interact:active{background:#80613a}
+#dialog{
+ display:none;position:fixed;inset:0;
+ background:#000b;z-index:5;align-items:center;
+ justify-content:center;padding:20px
+}
+#dialogBox{
+ width:100%;max-width:480px;background:#211910;
+ border:1px solid #a68a58;padding:20px;
+ box-shadow:0 0 35px #000
+}
+#dialogTitle{color:#d8b878;font-size:18px;margin-bottom:12px}
+#dialogText{line-height:2;font-size:14px;white-space:pre-line}
+#choices{display:grid;gap:8px;margin-top:18px}
+#choices button{
+ background:#49351f;color:#f0dfc0;border:1px solid #967747;
+ padding:12px;border-radius:5px;font:inherit;text-align:right
+}
+#choices button:active{background:#76552d}
+footer{text-align:center;color:#75664d;font-size:10px;padding:5px}
+</style>
+</head>
+<body>
+<header>
+ <h2>THE LAST NIGHT</h2>
+ <small>آخرین شب مافیا | تهران، ۱۳۴۷</small>
+</header>
+
+<div id="scene">
+ <canvas id="game" width="900" height="620"></canvas>
+ <div id="message">با کنترل سمت چپ حرکت کن؛ برای صحبت یا بررسی، نزدیک شخصیت‌ها و اشیا شو.</div>
+</div>
+
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <button id="interact">تعامل</button>
+</div>
+<footer>فصل اول: زنگ نیمه‌شب</footer>
+
+<div id="dialog">
+ <div id="dialogBox">
+  <div id="dialogTitle"></div>
+  <div id="dialogText"></div>
+  <div id="choices"></div>
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const msg=document.getElementById("message");
+const dialog=document.getElementById("dialog");
+const dTitle=document.getElementById("dialogTitle");
+const dText=document.getElementById("dialogText");
+const choices=document.getElementById("choices");
+
+const player={x:390,y:300,speed:2.7};
+const samira={x:650,y:250};
+const phone={x:230,y:160};
+const tea={x:470,y:145};
+const picha={x:680,y:455,vx:0,vy:0,next:0};
+let keys={x:0,y:0};
+let story=0,phoneRinging=false,dialogOpen=false;
+let samiraTrust=0,clueFound=false;
+let lastTime=0;
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h)
+}
+function text(t,x,y,size,color="#d8c49b"){
+ ctx.fillStyle=color;ctx.font=size+"px Tahoma";
+ ctx.textAlign="center";ctx.fillText(t,x,y)
+}
+function line(x1,y1,x2,y2,color="#80643d",width=5){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()
+}
+function drawRoom(){
+ // کف عمارت
+ rect(0,0,900,620,"#5a422d");
+ // فرش‌ها
+ rect(65,65,330,210,"#743e2d");
+ rect(72,72,316,196,"#b08a55");
+ rect(82,82,296,176,"#743e2d");
+ rect(92,92,276,156,"#b08a55");
+ rect(100,100,260,140,"#783e2e");
+ for(let i=0;i<5;i++){
+  line(110+i*55,110,110+i*55,230,"#c7a46a",2);
+ }
+ // اتاق پذیرایی و دفتر
+ rect(25,25,850,570,"#6b5036");
+ rect(35,35,830,550,"#98744d");
+ // مرزبندی اتاق‌ها
+ line(450,35,450,585,"#382719",12);
+ line(35,315,450,315,"#382719",12);
+ line(450,365,865,365,"#382719",12);
+ // فرش پذیرایی
+ rect(490,55,330,270,"#753c2d");
+ rect(500,65,310,250,"#c19a5e");
+ rect(510,75,290,230,"#793e2e");
+ rect(525,90,260,200,"#a9804c");
+ // فرش دفتر
+ rect(55,345,350,210,"#713a2b");
+ rect(65,355,330,190,"#bd965b");
+ rect(75,365,310,170,"#743c2e");
+ // حیاط و حوض
+ rect(490,385,350,175,"#43604e");
+ rect(510,400,310,145,"#54765b");
+ rect(590,425,150,75,"#24677a");
+ rect(598,433,134,59,"#4c9ba0");
+ // کاشی‌های حوض
+ line(598,462,732,462,"#b5a16b",2);
+ // پنجره‌های رنگی
+ for(let i=0;i<5;i++){
+  rect(55+i*18,30,13,35,["#a64c38","#467b80","#d0a65e"][i%3]);
+ }
+ // دیوارهای بیرونی
+ line(20,20,880,20,"#281b12",18);
+ line(20,600,880,600,"#281b12",18);
+ line(20,20,20,600,"#281b12",18);
+ line(880,20,880,600,"#281b12",18);
+ // درها
+ rect(430,220,40,90,"#51321d");
+ rect(430,440,40,90,"#51321d");
+ // میز و مبل
+ rect(555,125,170,55,"#51351e");
+ rect(570,190,130,45,"#49301d");
+ rect(545,250,70,38,"#69472c");
+ rect(710,250,70,38,"#69472c");
+ // میز کار امیر
+ rect(120,115,180,75,"#432b1a");
+ rect(130,123,160,58,"#795432");
+ // چراغ رومیزی
+ ctx.fillStyle="#d6b36c";ctx.beginPath();ctx.arc(150,145,12,0,Math.PI*2);ctx.fill();
+ // تلفن قدیمی
+ drawPhone(phone.x,phone.y);
+ // سماور و استکان
+ rect(330,120,28,38,"#b58b45");
+ ctx.fillStyle="#d4b46e";ctx.beginPath();ctx.arc(344,118,12,0,Math.PI*2);ctx.fill();
+ text("دفتر امیر",210,75,15);
+ text("پذیرایی",650,45,15);
+ text("حیاط",665,580,15);
+ text("اتاق‌ها",650,350,13);
+ // گرامافون
+ rect(755,95,34,32,"#4b2c19");
+ ctx.fillStyle="#b58a4d";ctx.beginPath();
+ ctx.moveTo(760,95);ctx.lineTo(785,60);ctx.lineTo(800,95);
+ ctx.fill();
+ // ساعت دیواری
+ ctx.beginPath();ctx.arc(420,75,20,0,Math.PI*2);
+ ctx.fillStyle="#d0b77e";ctx.fill();
+ ctx.strokeStyle="#4a3320";ctx.lineWidth=3;ctx.stroke();
+ line(420,75,420,61,"#4a3320",2);
+ line(420,75,432,80,"#4a3320",2);
+}
+function drawPhone(x,y){
+ ctx.fillStyle="#171717";ctx.fillRect(x-18,y-12,36,24);
+ ctx.fillStyle="#302a25";ctx.fillRect(x-23,y-17,46,9);
+ ctx.fillStyle="#c1a06b";ctx.fillRect(x-7,y-7,14,4);
+}
+function drawPerson(x,y,name,coat,skin){
+ // سایه
+ ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+15,17,7,0,0,Math.PI*2);ctx.fill();
+ // بدن
+ ctx.fillStyle=coat;ctx.beginPath();ctx.ellipse(x,y+4,13,18,0,0,Math.PI*2);ctx.fill();
+ // سر
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x,y-17,10,0,Math.PI*2);ctx.fill();
+ // مو
+ ctx.fillStyle="#211710";ctx.beginPath();ctx.arc(x,y-21,10,Math.PI,Math.PI*2);ctx.fill();
+ text(name,x,y+34,12);
+}
+function drawPicha(x,y){
+ // سایه
+ ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+12,23,9,0,0,Math.PI*2);ctx.fill();
+ // بدن مشکی تاکسیدو
+ ctx.fillStyle="#101012";ctx.beginPath();ctx.ellipse(x,y,23,14,0,0,Math.PI*2);ctx.fill();
+ // سینه سفید
+ ctx.fillStyle="#f1eee4";ctx.beginPath();ctx.ellipse(x-3,y+8,10,8,0,0,Math.PI*2);ctx.fill();
+ // سر
+ ctx.fillStyle="#101012";ctx.beginPath();ctx.arc(x+17,y-8,13,0,Math.PI*2);ctx.fill();
+ // گوش‌ها
+ ctx.beginPath();ctx.moveTo(x+7,y-17);ctx.lineTo(x+9,y-31);ctx.lineTo(x+17,y-19);ctx.fill();
+ ctx.beginPath();ctx.moveTo(x+20,y-19);ctx.lineTo(x+29,y-31);ctx.lineTo(x+31,y-13);ctx.fill();
+ // پوزه سفید
+ ctx.fillStyle="#f1eee4";ctx.beginPath();ctx.ellipse(x+22,y-5,7,5,0,0,Math.PI*2);ctx.fill();
+ // چشم‌های طلایی
+ ctx.fillStyle="#e5b83d";
+ ctx.beginPath();ctx.arc(x+13,y-11,2.7,0,Math.PI*2);ctx.arc(x+23,y-11,2.7,0,Math.PI*2);ctx.fill();
+ // پنجه‌های سفید
+ ctx.fillStyle="#f1eee4";
+ ctx.fillRect(x-15,y+9,8,5);ctx.fillRect(x+3,y+9,8,5);
+ // دم
+ ctx.strokeStyle="#101012";ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(x-20,y);ctx.quadraticCurveTo(x-38,y-17,x-30,y-24);ctx.stroke();
+ text("پیچا",x,y+31,11);
+}
+function draw(){
+ ctx.clearRect(0,0,900,620);
+ drawRoom();
+ drawPerson(samira.x,samira.y,"سمیرا","#6b2930","#d9a77d");
+ drawPicha(picha.x,picha.y);
+ drawPerson(player.x,player.y,"امیر","#24282a","#c58c63");
+ if(phoneRinging){
+  ctx.strokeStyle="#e8c66c";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(phone.x,phone.y,28+Math.sin(Date.now()/120)*5,0,Math.PI*2);ctx.stroke();
+  text("تلفن زنگ می‌زند!",phone.x,phone.y-35,12,"#ffe09a");
+ }
+ // نور چراغ و فضای سینمایی
+ const g=ctx.createRadialGradient(player.x,player.y,20,player.x,player.y,260);
+ g.addColorStop(0,"#0000");g.addColorStop(1,"#0008");
+ ctx.fillStyle=g;ctx.fillRect(0,0,900,620);
+}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function move(){
+ player.x+=keys.x*player.speed;
+ player.y+=keys.y*player.speed;
+ player.x=Math.max(45,Math.min(850,player.x));
+ player.y=Math.max(55,Math.min(570,player.y));
+ // حرکت مستقل پیچا
+ if(Date.now()>picha.next){
+  picha.vx=(Math.random()-.5)*1.3;
+  picha.vy=(Math.random()-.5)*1.3;
+  picha.next=Date.now()+1800+Math.random()*2200;
+ }
+ picha.x+=picha.vx;
+ picha.y+=picha.vy;
+ picha.x=Math.max(540,Math.min(820,picha.x));
+ picha.y=Math.max(400,Math.min(545,picha.y));
+ // پیچا گاهی به امیر نزدیک می‌شود
+ if(distance(player,picha)<95){
+  picha.x+=(player.x-picha.x)*.003;
+  picha.y+=(player.y-picha.y)*.003;
+ }
+}
+function nearest(){
+ let list=[
+  {name:"سمیرا",obj:samira,type:"samira"},
+  {name:"پیچا",obj:picha,type:"picha"},
+  {name:"تلفن",obj:phone,type:"phone"},
+  {name:"میز کار",obj:{x:210,y:190},type:"desk"},
+  {name:"حوض حیاط",obj:{x:665,y:460},type:"pool"}
+ ];
+ return list.sort((a,b)=>distance(player,a.obj)-distance(player,b.obj))[0];
+}
+function openDialog(title,body,opts){
+ dialogOpen=true;dialog.style.display="flex";
+ dTitle.textContent=title;dText.textContent=body;choices.innerHTML="";
+ opts.forEach(o=>{
+  let b=document.createElement("button");b.textContent=o.label;
+  b.onclick=()=>{if(o.action)o.action();};
+  choices.appendChild(b);
+ });
+}
+function closeDialog(){
+ dialogOpen=false;dialog.style.display="none";
+}
+function interact(){
+ if(dialogOpen)return;
+ let n=nearest();
+ if(distance(player,n.obj)>65){
+  msg.textContent="برای تعامل باید به یک شخصیت یا وسیله نزدیک‌تر شوی.";
+  return;
+ }
+ if(n.type==="phone"){
+  if(!phoneRinging){
+   openDialog("تلفن قدیمی","هنوز کسی تماس نگرفته است. صدای باران از حیاط می‌آید.",[
+    {label:"برگرد",action:closeDialog}
+   ]);
+  }else{
+   story++;
+   openDialog("تماس نیمه‌شب","صدای مردی ناشناس از آن سوی خط:\n\n«آقای امیر... یکی از افراد خودتان اطلاعات را به پلیس داده. فردا شاید خیلی دیر باشد.»",[
+    {label:"بپرس چه کسی پشت خط است",action:()=>{
+     openDialog("صدای ناشناس","«اسم من مهم نیست. به آدم‌هایی که دور میزتان می‌نشینند اعتماد نکنید.»",[
+      {label:"تماس را قطع کن",action:()=>{closeDialog();msg.textContent="حالا باید با سمیرا صحبت کنی.";}}
+     ]);
+    }},
+    {label:"تهدیدش کن",action:()=>{
+     openDialog("صدای ناشناس","«تهدید من فایده‌ای ندارد، امیر. خطر از داخل خانه است.»",[
+      {label:"تماس را قطع کن",action:()=>{closeDialog();msg.textContent="این تماس آرامش عمارت را به هم زد.";}}
+     ]);
+    }}
+   ]);
+  }
+ }else if(n.type==="samira"){
+  openDialog("سمیرا","سمیرا از کنار پنجره به تو نگاه می‌کند.\n\n«امیر... امشب حالت عجیبی داری. اتفاقی افتاده؟»",[
+   {label:"همه‌چیز را به او بگو",action:()=>{
+    samiraTrust+=2;
+    openDialog("سمیرا","«پس باید مراقب باشیم. نمی‌خواهم دوباره کسی را از دست بدهم.»",[
+     {label:"کنارش بمان",action:()=>{closeDialog();}}
+    ]);
+   }},
+   {label:"بگو مسئله‌ای نیست",action:()=>{
+    samiraTrust--;
+    openDialog("سمیرا","«تو همیشه همین را می‌گویی...»",[
+     {label:"پایان گفتگو",action:closeDialog}
+    ]);
+   }}
+  ]);
+ }else if(n.type==="picha"){
+  openDialog("پیچا","پیچا آرام به پایت نزدیک می‌شود و خودش را به دستت می‌مالد. چشم‌های طلایی‌اش در نور چراغ برق می‌زند.",[
+   {label:"نوازشش کن",action:()=>{
+    openDialog("پیچا","پیچا خرخر می‌کند و کنار پایت می‌نشیند.",[
+     {label:"ادامه",action:closeDialog}
+    ]);
+   }},
+   {label:"بگذار به راهش ادامه دهد",action:closeDialog}
+  ]);
+ }else if(n.type==="desk"){
+  openDialog("میز کار امیر","روی میز چند کاغذ، یک فندک قدیمی و عکس خانوادگی قرار دارد. پشت یکی از کاغذها یادداشتی دیده می‌شود.",[
+   {label:"یادداشت را بررسی کن",action:()=>{
+    clueFound=true;
+    openDialog("یادداشت","«جلسه فردا لغو شود. به هیچ‌کس اعتماد نکن.»\n\nخط روی کاغذ برایت آشناست.",[
+     {label:"یادداشت را پنهان کن",action:closeDialog}
+    ]);
+   }},
+   {label:"فعلاً دست نزن",action:closeDialog}
+  ]);
+ }else{
+  openDialog("حیاط عمارت","آب حوض آرام است. باران روی کاشی‌های فیروزه‌ای می‌بارد.",[
+   {label:"به عمارت برگرد",action:closeDialog}
+  ]);
+ }
+}
+document.getElementById("interact").addEventListener("click",interact);
+
+// کنترل لمسی
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+let active=false,center={x:0,y:0};
+function stickStart(e){
+ active=true;stick.setPointerCapture(e.pointerId);
+ const r=stick.getBoundingClientRect();
+ center={x:r.left+r.width/2,y:r.top+r.height/2};
+ stickMove(e);
+}
+function stickMove(e){
+ if(!active)return;
+ let dx=e.clientX-center.x,dy=e.clientY-center.y;
+ let len=Math.hypot(dx,dy),max=34;
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+ keys.x=dx/max;keys.y=dy/max;
+}
+function stickEnd(){
+ active=false;keys.x=0;keys.y=0;knob.style.transform="translate(0,0)";
+}
+stick.addEventListener("pointerdown",stickStart);
+stick.addEventListener("pointermove",stickMove);
+stick.addEventListener("pointerup",stickEnd);
+stick.addEventListener("pointercancel",stickEnd);
+
+// کنترل صفحه‌کلید برای رایانه
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.y=-1;
+ if(e.key==="ArrowDown"||e.key==="s")keys.y=1;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.x=-1;
+ if(e.key==="ArrowRight"||e.key==="d")keys.x=1;
+ if(e.key===" "||e.key==="Enter")interact();
+});
+window.addEventListener("keyup",e=>{
+ if(["ArrowUp","ArrowDown","w","s"].includes(e.key))keys.y=0;
+ if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))keys.x=0;
+});
+
+function loop(t){
+ let dt=Math.min(32,t-lastTime||16);lastTime=t;
+ if(!dialogOpen)move();
+ draw();
+ requestAnimationFrame(loop);
+}
+setTimeout(()=>{
+ phoneRinging=true;
+ msg.textContent="ساعت ۲۳:۴۰ است... تلفن دفتر امیر به صدا درآمده.";
+},8000);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
