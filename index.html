@@ -397,6 +397,34 @@ updateJournal=updateJournalPhysical;
 const _guideHelpPhysical=guideHelp;
 guideHelp=function(){if(S.campaign.chapter>=3){const d=roomDefs[activeRoom];const tips=['به نشانهٔ طلایی در همین محیط توجه کن؛ سرنخ اصلی نزدیک آن قرار دارد.','مکان فعلی و هدف مأموریت در دفترچه نوشته شده‌اند؛ اگر جای دیگری لازم است از نقشه استفاده کن.','به '+d.target+' نزدیک شو و دکمهٔ تعامل را بزن تا صحنهٔ این مرحله آغاز شود.'];if(S.campaign.hints<=0){showDialog('راهنمای امیر','اعتبار راهنمای این فصل تمام شده است. در فصل بعد سه اعتبار تازه دریافت می‌کنی.');return;}const n=Math.min(2,3-S.campaign.hints);showDialog('راهنمای امیر',tips[n]+'\n\nیک اعتبار مصرف شود؟',[{label:'بله، استفاده کن',run:()=>{S.campaign.hints--;S.campaign.usedHints++;campaignSave();campaignTag();}},{label:'نه، فعلاً لازم نیست',run:()=>{}}]);return;}_guideHelpPhysical();};
 // وضعیت مکان و سرنخ‌ها در ذخیره نگه داشته می‌شود.
+
+// رفع باگ تعامل میز گزارش‌ها در آغاز فصل سوم
+const _roomTargetForNodeFix = roomTargetForNode;
+roomTargetForNode = function(id){
+  const t = _roomTargetForNodeFix(id);
+  if(id === 'c3_start' && activeRoom === 'mansion') return {...t, target:'میز گزارش‌ها', x:725, y:255, active:true};
+  return t;
+};
+const _interactAfterRoomFix = interact;
+interact = function(){
+  if(dialogOpen) return;
+  if(S.campaign && S.campaign.chapter >= 3 && S.campaign.node === 'c3_start' && activeRoom === 'mansion'){
+    const t = roomTargetForNode('c3_start');
+    const dist = Math.hypot(S.player.x-t.x, S.player.y-t.y);
+    if(dist <= 185){
+      // هدف مأموریت بر درها و شخصیت‌های نزدیک اولویت دارد؛ تعامل تکراری هم قفل نمی‌شود.
+      roomClues.c3_start = true;
+      _runCampaignNodePhysical('c3_start');
+      return;
+    }
+    if(dist < 260){
+      say('میز گزارش‌ها درست روبه‌رویت است؛ چند قدم دیگر به خود میز نزدیک شو و دوباره تعامل را بزن.');
+      return;
+    }
+  }
+  _interactAfterRoomFix();
+};
+
 const _savePhysical=save;save=function(){if(S.campaign){S.campaign.room=activeRoom;S.campaign.roomClues=roomClues;} _savePhysical();};
 const _loadPhysical=load;load=function(){const ok=_loadPhysical();if(ok&&S.campaign){activeRoom=S.campaign.room||roomForNode(S.campaign.node||'c3_start');roomClues=S.campaign.roomClues||{};}return ok;};
 const _resetPhysical=resetGame;resetGame=function(){_resetPhysical();activeRoom='mansion';roomClues={};};
