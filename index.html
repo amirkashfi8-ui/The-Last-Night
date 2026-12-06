@@ -328,11 +328,11 @@ let activeRoom='mansion',roomTravelOpen=false,roomClues={};
 function roomForNode(id){return ({c3_start:'mansion',c3_haj:'mansion',c3_mahmoud:'garage',c3_father:'father',c3_samira:'bedroom',c3_mother:'mother',c4_start:'mother',c4_younes:'cafe',c4_haj:'mansion',c4_major:'police',c4_samira:'bedroom',c5_start:'mansion',c5_samira:'garage',c5_warehouse:'warehouse',c5_documents:'father',c5_final:'mansion'})[id]||'mansion';}
 function roomObjective(id){return ({c3_start:'سه ردّ متفاوت دربارهٔ رفت‌وآمد آن شب را پیدا کن.',c3_haj:'با حاج‌رضا دربارهٔ دفتر رفت‌وآمدها روبه‌رو شو.',c3_mahmoud:'از محمود دربارهٔ خودروهای آن شب بپرس.',c3_father:'کشوی میز پدر را بررسی کن.',c3_samira:'نامه و تصمیم سمیرا را بررسی کن.',c3_mother:'قاب عکس را بررسی کن و با کامران روبه‌رو شو.',c4_start:'ادعای کامران را بررسی کن.',c4_younes:'سند معاملهٔ فرهاد و یونس را پیدا کن.',c4_haj:'اعتراف حاج‌رضا را بشنو.',c4_major:'پروندهٔ پدر را نزد سرگرد بررسی کن.',c4_samira:'با سمیرا دربارهٔ مسیر خروج حرف بزن.',c5_start:'سه بحران پایانی را بررسی کن.',c5_samira:'به خودروی خروج برس و تصمیم بگیر.',c5_warehouse:'در انبار با فرهاد روبه‌رو شو.',c5_documents:'سند اصلی پدر را از کشو بیرون بیاور.',c5_final:'به تالار برگرد و تصمیم نهایی را بگیر.'})[id]||'محیط را بررسی کن.';}
 function roomTravelMenu(){if(dialogOpen)return;roomTravelOpen=!roomTravelOpen;let el=document.getElementById('roomTravel');if(!el){el=document.createElement('div');el.id='roomTravel';el.style.cssText='position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,390px);max-height:75vh;overflow:auto;background:#101715f7;border:1px solid #b0925c;padding:14px;box-shadow:0 12px 35px #000d;color:#ead9b6;font:12px/1.9 Tahoma';document.body.appendChild(el);}if(!roomTravelOpen){el.style.display='none';return;}el.style.display='block';let exits=roomDefs[activeRoom].exits;el.innerHTML='<b style="color:#e2c487">نقشهٔ مکان‌ها</b><div style="margin:5px 0 10px">مکان فعلی: '+roomDefs[activeRoom].name+'</div>'+exits.map(k=>'<button data-room="'+k+'" style="display:block;width:100%;margin:5px 0;padding:10px;background:#29251d;border:1px solid #90764c;color:#f0dfbd;text-align:right;font:12px Tahoma">رفتن به '+roomDefs[k].name+'</button>').join('')+'<button id="roomMapClose" style="width:100%;padding:9px;background:#5b4930;color:#fff;border:1px solid #d5b77b;font:12px Tahoma">بستن نقشه</button>';
- el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{activeRoom=b.dataset.room;S.location=activeRoom;S.player.x=500;S.player.y=520;roomTravelOpen=false;el.style.display='none';updateRoomUI();campaignSave();say('وارد '+roomDefs[activeRoom].name+' شدی. '+roomDefs[activeRoom].desc,5000);});el.querySelector('#roomMapClose').onclick=()=>{roomTravelOpen=false;el.style.display='none';};}
-function updateRoomUI(){const d=roomDefs[activeRoom];$('objective').textContent='هدف: '+roomObjective(S.campaign.node||'c3_start');$('chapterTag').textContent=({3:'فصل سوم: خون قدیمی',4:'فصل چهارم: فروپاشی اعتماد',5:'فصل پنجم: آخرین انتخاب',6:'پایان داستان'})[S.campaign.chapter]||'آخرین شب';}
+ el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{activeRoom=b.dataset.room;S.location=activeRoom;S.player.x=500;S.player.y=520;camX=0;camY=0;roomTravelOpen=false;el.style.display='none';updateRoomUI();campaignSave();say('وارد '+roomDefs[activeRoom].name+' شدی. '+roomDefs[activeRoom].desc,5000);});el.querySelector('#roomMapClose').onclick=()=>{roomTravelOpen=false;el.style.display='none';};}
+function updateRoomUI(){const d=roomDefs[activeRoom]||roomDefs.mansion;$('objective').textContent='هدف: '+roomObjective(S.campaign?.node||'c3_start');$('chapterTag').textContent=({3:'فصل سوم: خون قدیمی',4:'فصل چهارم: فروپاشی اعتماد',5:'فصل پنجم: آخرین انتخاب',6:'پایان داستان'})[S.campaign.chapter]||'آخرین شب';}
 const mapBtn=document.createElement('button');mapBtn.textContent='نقشه';mapBtn.style.cssText='position:fixed;right:12px;bottom:calc(95px + env(safe-area-inset-bottom));z-index:16;background:#17201fdd;border:1px solid #d5b77b;color:#f0d9a8;padding:8px 12px;font:11px Tahoma';mapBtn.onclick=()=>roomTravelMenu();document.body.appendChild(mapBtn);
 function roomTargetForNode(id){const m={c3_start:['میز گزارش‌ها',700,270],c3_haj:['حاج‌رضا',820,390],c3_mahmoud:['محمود',490,400],c3_father:['کشوی قفل‌شده',700,320],c3_samira:['سمیرا و نامه',480,390],c3_mother:['قاب عکس خانوادگی',700,320],c4_start:['کامران',470,400],c4_younes:['سند شرکت حمل‌ونقل',700,320],c4_haj:['حاج‌رضا',820,390],c4_major:['سرگرد بهرامی',470,400],c4_samira:['سمیرا',480,390],c5_start:['سه پروندهٔ پایانی',700,270],c5_samira:['خودروی خروج',720,320],c5_warehouse:['فرهاد',440,410],c5_documents:['کشوی مخفی',700,320],c5_final:['میز تصمیم نهایی',700,270]};const a=m[id]||[roomDefs[activeRoom].target,roomDefs[activeRoom].x,roomDefs[activeRoom].y];return {target:a[0],x:a[1],y:a[2]};}
-function drawRoom(){const d=roomDefs[activeRoom];rect(0,0,1000,700,'#242a25');for(let y=0;y<700;y+=50)for(let x=0;x<1000;x+=60){rect(x+1,y+1,58,48,(x+y)%3?'#3c4038':'#343a34');ctx.strokeStyle='#59604e';ctx.strokeRect(x+1,y+1,58,48);}rect(45,55,910,590,'#544431');rect(58,68,884,564,'#3b3025');
+function drawRoom(dt=16){const d=roomDefs[activeRoom]||roomDefs.mansion;rect(0,0,1000,700,'#242a25');for(let y=0;y<700;y+=50)for(let x=0;x<1000;x+=60){rect(x+1,y+1,58,48,(x+y)%3?'#3c4038':'#343a34');ctx.strokeStyle='#59604e';ctx.strokeRect(x+1,y+1,58,48);}rect(45,55,910,590,'#544431');rect(58,68,884,564,'#3b3025');
  if(activeRoom==='mansion'){rug(180,230,620,300);wall(55,55,890,15);wall(55,55,15,590);wall(930,55,15,590);wall(55,630,890,15);table(650,210,150,90);drawHistoricalFlag();rect(180,120,150,75,'#214c48');text('تالار اصلی عمارت',500,100,20,'#e1c98e');text('تلفن قدیمی',725,195,12);rect(120,500,130,45,'#4a2d20');}
  if(activeRoom==='upper'){for(let x=90;x<900;x+=100)rect(x,120,70,420,'#51402d');rug(220,240,550,180);wall(55,55,890,15);text('راهروی طبقهٔ بالا',500,95,20);rect(730,260,125,150,'#4a2d20');text('اتاق پدر',790,245,14);}
  if(activeRoom==='father'){rug(220,220,560,320);table(610,230,170,90);rect(690,280,75,35,'#201915');rect(300,130,120,100,'#3b2b20');text('اتاق پدر',500,100,20);text('ساعت متوقف‌شده',370,120,11);}
@@ -342,15 +342,47 @@ function drawRoom(){const d=roomDefs[activeRoom];rect(0,0,1000,700,'#242a25');fo
  if(activeRoom==='mother'){rug(220,220,560,320);rect(650,180,120,160,'#392b20');rect(660,190,100,140,'#b18d59');text('خانهٔ قدیمی مادر',500,100,20);}
  if(activeRoom==='police'){rect(170,170,660,350,'#343c40');table(580,240,220,100);rect(210,190,220,270,'#252b30');text('ادارهٔ آگاهی',500,100,20);}
  if(activeRoom==='cafe'){rect(130,150,740,420,'#33291f');for(let i=0;i<3;i++){table(220+i*240,300,110,65);}rect(740,160,100,180,'#211b17');text('کافهٔ خلوت',500,100,20);}
- const target=roomTargetForNode(S.campaign.node);drawMarker(target.x,target.y,target.target,'✦',!roomClues[S.campaign.node]);
- for(const p of target.people||[]){drawPerson(p[1],p[2],p[3],true,0);text(p[0],p[1],p[2]-38,12,'#e4c78e');}
+ const node=S.campaign?.node||'__free_roam';const target=roomTargetForNode(node);drawMarker(target.x,target.y,target.target,'✦',!roomClues[node]);
+ drawRoomPeople();
  if(activeRoom==='mansion'){drawHistoricalFlag();text('پرچم تاریخی شیروخورشید',600,160,10,'#e6d3aa');}
- drawPerson(S.player.x,S.player.y,'#17191b',true,S.player.walk);text('امیر',S.player.x,S.player.y-38,11,'#e4c78e');if(activeRoom==='mansion'&&S.picha){drawCat(300,470);}drawRain(16);lighting();}
-function renderPhysical(dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.save();ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);if(S.campaign.chapter>=3)drawRoom();else{drawHouse();drawHistoricalFlag();drawMarker(865,145,'تلفن قدیمی','☎',!S.phoneAnswered);drawMarker(830,265,'دفتر و مدارک','✦',!S.clue&&!S.decisions.evidence);drawPerson(S.samira.x,S.samira.y,'#563d37',false,0);drawCat(S.picha.x,S.picha.y);drawPerson(S.player.x,S.player.y,'#17191b',true,S.player.walk);drawRain(dt);lighting();}ctx.restore();}
+ drawPerson(S.player.x,S.player.y,'#17191b',true,S.player.walk);text('امیر',S.player.x,S.player.y-38,11,'#e4c78e');if(activeRoom==='mansion'&&S.picha){drawCat(300,470);}drawRain(dt);lighting();}
+function updateCamera(){
+ const vw=viewW/zoom,vh=viewH/zoom;
+ const targetX=S.player.x-vw/2,targetY=S.player.y-vh/2;
+ camX=Math.max(0,Math.min(WORLD.w-vw,targetX));
+ camY=Math.max(0,Math.min(WORLD.h-vh,targetY));
+}
+function drawRoomPeople(){
+ const people=roomDefs[activeRoom]?.people||[];
+ for(const p of people){
+  const [name,x,y,color]=p;
+  drawPerson(x,y,color||'#343434',true,0);
+  text(name,x,y-39,12,'#e4c78e');
+ }
+}
+function renderPhysical(dt){
+ updateCamera();
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.save();
+ ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);
+ if(S.campaign.chapter>=3||activeRoom!=='mansion')drawRoom(dt);
+ else{
+  drawHouse();drawHistoricalFlag();
+  drawMarker(865,145,'تلفن قدیمی','☎',!S.phoneAnswered);
+  drawMarker(830,265,'دفتر و مدارک','✦',!S.clue&&!S.decisions.evidence);
+  drawPerson(S.samira.x,S.samira.y,'#563d37',false,0);text('سمیرا',S.samira.x,S.samira.y-38,11);
+  drawCat(S.picha.x,S.picha.y);
+  if(S.haj.visible){drawPerson(S.haj.x,S.haj.y,'#242b2c',true,0);text('حاج‌رضا',S.haj.x,S.haj.y-38,11,'#d9bd82');}
+  if(S.farhad.visible){drawPerson(S.farhad.x,S.farhad.y,'#493b32',true,0);text('فرهاد',S.farhad.x,S.farhad.y-38,11,'#d9bd82');}
+  if(S.nader?.visible){drawPerson(S.nader.x,S.nader.y,'#343c3c',true,0);text('نادرخان',S.nader.x,S.nader.y-38,11,'#d9bd82');}
+  drawRoomPeople();drawPerson(S.player.x,S.player.y,'#17191b',true,S.player.walk);text('امیر',S.player.x,S.player.y-38,11,'#e4c78e');
+  drawRain(dt);lighting();
+ }
+ ctx.restore();
+}
 function updatePhysical(dt){if(S.campaign.chapter<3){_updateOriginalPhysical(dt);return;}let ix=joy.x,iy=joy.y;if(keys.ArrowUp||keys.w)iy=-1;if(keys.ArrowDown||keys.s)iy=1;if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;let len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len;}const moving=len>.08&&!dialogOpen&&!roomTravelOpen&&journal.style.display!=='block'&&$('soundPanel').style.display!=='block'&&!$('start').style.display.includes('flex');if(moving){S.player.x=Math.max(65,Math.min(935,S.player.x+ix*dt*.145));S.player.y=Math.max(100,Math.min(600,S.player.y+iy*dt*.145));S.player.face=Math.atan2(iy,ix);S.player.walk+=dt*.018;if(audio.unlocked&&performance.now()-audio.stepAt>360){footstep();audio.stepAt=performance.now();}}}
 const _updateOriginalPhysical=update;
 render=renderPhysical;update=updatePhysical;
-function runCampaignNode(id){S.campaign.node=id;activeRoom=roomForNode(id);S.location=activeRoom;S.player.x=500;S.player.y=520;roomClues[id]=false;updateRoomUI();campaignTag();campaignSave();say('مکان تازه: '+roomDefs[activeRoom].name+'. '+roomDefs[activeRoom].desc+'\nبرای ادامه، به نشانهٔ طلایی نزدیک شو و دکمهٔ تعامل را بزن.',6500);}
+function runCampaignNode(id){S.campaign.node=id;activeRoom=roomForNode(id);S.location=activeRoom;S.player.x=500;S.player.y=520;camX=0;camY=0;roomClues[id]=false;updateRoomUI();campaignTag();campaignSave();say('مکان تازه: '+roomDefs[activeRoom].name+'. '+roomDefs[activeRoom].desc+'\nبرای ادامه، به نشانهٔ طلایی نزدیک شو و دکمهٔ تعامل را بزن.',6500);}
 function interactPhysical(){if(dialogOpen)return;audioUnlock();if(S.campaign.chapter<3){_interactOriginalPhysical();return;}const d=roomTargetForNode(S.campaign.node),dist=Math.hypot(S.player.x-d.x,S.player.y-d.y);if(dist<105&&!roomClues[S.campaign.node]){roomClues[S.campaign.node]=true;_runCampaignNodePhysical(S.campaign.node);return;}if(activeRoom==='mansion'&&Math.hypot(S.player.x-300,S.player.y-470)<100){showDialog('پیچا','پیچا با چشم‌های طلایی از کنار مبل بلند می‌شود، خودش را به پایت می‌مالد و دوباره روی فرش می‌نشیند.');return;}say('برای ادامه به '+d.target+' نزدیک شو. اگر مسیر را گم کردی، نقشه را باز کن.');}
 const _interactOriginalPhysical=interact;
 interact=interactPhysical;
